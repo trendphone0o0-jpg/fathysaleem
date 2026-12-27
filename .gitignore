@@ -1,0 +1,14 @@
+node_modules/
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.log
+.env
+frontend/build/
+frontend/coverage/
+backend/staticfiles/
+backend/media/
+backend/logs/
+.vscode/
+.venv/
+venv/

@@ -1,0 +1,57 @@
+from rest_framework import serializers
+from .models import Company, Route, CompanyPhoneNumber
+
+class CompanyPhoneNumberSerializer(serializers.ModelSerializer):
+    phone_type_display = serializers.CharField(source='get_phone_type_display', read_only=True)
+    
+    class Meta:
+        model = CompanyPhoneNumber
+        fields = ['id', 'phone_number', 'phone_type', 'phone_type_display', 'is_active', 'created_at']
+        read_only_fields = ['id', 'created_at']
+
+class CompanySerializer(serializers.ModelSerializer):
+    routes_count = serializers.SerializerMethodField()
+    phone_numbers = CompanyPhoneNumberSerializer(many=True, read_only=True)
+    
+    class Meta:
+        model = Company
+        fields = ['id', 'name', 'image', 'contact_person', 'phone', 'phone_numbers', 'address',
+                 'is_active', 'routes_count', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'created_at', 'updated_at', 'phone_numbers']
+    
+    def validate_phone(self, value):
+        if value and len(value) != 11:
+            raise serializers.ValidationError('يجب أن يكون الهاتف 11 رقم')
+        return value
+    
+    def get_routes_count(self, obj):
+        return obj.routes.filter(is_active=True).count()
+
+class RouteSerializer(serializers.ModelSerializer):
+    company_name = serializers.CharField(source='company.name', read_only=True)
+    
+    class Meta:
+        model = Route
+        fields = ['id', 'company', 'company_name', 'from_location', 'to_location', 
+                 'distance_km', 'fixed_salary', 'nollon', 'is_active', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'created_at', 'updated_at']
+    
+    def validate(self, data):
+        # Check for duplicate routes for the same company
+        company = data.get('company')
+        from_location = data.get('from_location')
+        to_location = data.get('to_location')
+        
+        if company and from_location and to_location:
+            existing_route = Route.objects.filter(
+                company=company,
+                from_location=from_location,
+                to_location=to_location
+            ).exclude(id=self.instance.id if self.instance else None).first()
+            
+            if existing_route:
+                raise serializers.ValidationError(
+                    'هذا الخط موجود بالفعل لهذه الشركة'
+                )
+        
+        return data
