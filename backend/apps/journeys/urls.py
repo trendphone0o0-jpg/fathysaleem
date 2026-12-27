@@ -1,0 +1,32 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.JourneyListCreateView.as_view(), name='journey-list'),
+    path('<int:pk>/', views.JourneyDetailView.as_view(), name='journey-detail'),
+    path('start/', views.start_journey, name='start-journey'),
+    path('<int:journey_id>/print-card/', views.print_trip_card, name='print-trip-card'),
+    path('<int:journey_id>/export-card/', views.export_trip_card, name='export-trip-card'),
+    path('<int:journey_id>/return-card/', views.return_trip_card, name='return-trip-card'),
+    path('<int:journey_id>/end/', views.end_journey, name='end-journey'),
+    path('<int:journey_id>/close/', views.close_journey, name='close-journey'),
+    path('<int:journey_id>/totals/', views.journey_totals, name='journey-totals'),
+    path('<int:journey_id>/report/', views.journey_report, name='journey-report'),
+    path('<int:journey_id>/assign/', views.assign_resources, name='assign-resources'),
+    path('<int:journey_id>/legs/', views.LegListCreateView.as_view(), name='leg-list'),
+    path('<int:journey_id>/legs/<int:leg_id>/expenses/', views.record_leg_expenses, name='record-leg-expenses'),
+    path('<int:journey_id>/legs/<int:leg_id>/correct/', views.correct_leg, name='correct-leg'),
+    path('<int:journey_id>/fuel-transactions/', views.FuelTransactionListCreateView.as_view(), name='fuel-transaction-list'),
+    path('fuel-stations/', views.FuelStationListCreateView.as_view(), name='fuel-station-list'),
+    path('fuel-stations/<int:pk>/', views.FuelStationDetailView.as_view(), name='fuel-station-detail'),
+    path('fuel-station-ledger/', views.fuel_station_ledger, name='fuel-station-ledger'),
+    path('fuel-station-payments/', views.FuelStationPaymentListCreateView.as_view(), name='fuel-station-payment-list'),
+    path('fuel-accounting-transactions/', views.FuelAccountingTransactionListView.as_view(), name='fuel-accounting-transaction-list'),
+    path('fuel-accounting-transactions/<int:transaction_id>/assign-station/', views.assign_fuel_station, name='fuel-transaction-assign-station'),
+    path('advances/', views.DriverAdvanceListCreateView.as_view(), name='driver-advance-list'),
+    path('advances/<int:pk>/decision/', views.AdvanceDecisionView.as_view(), name='driver-advance-decision'),
+    path('<int:journey_id>/settlement/', views.journey_settlement, name='journey-settlement'),
+    path('legs/<int:pk>/', views.LegDetailView.as_view(), name='leg-detail'),
+    path('<int:journey_id>/advances/', views.AdvanceListCreateView.as_view(), name='advance-list'),
+    path('<int:leg_id>/expenses/', views.ExpenseListCreateView.as_view(), name='expense-list'),
+]

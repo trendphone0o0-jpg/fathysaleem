@@ -1,0 +1,1125 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+   Table,
+   Button,
+   Space,
+   Modal,
+   Form,
+   Input,
+   Select,
+   DatePicker,
+   Card,
+   Tag,
+   message,
+   Popconfirm,
+   Row,
+   Col,
+   Statistic,
+   Descriptions,
+   Tabs,
+   Spin,
+   Alert,
+} from 'antd';
+import {
+  PlusOutlined,
+  EditOutlined,
+  DeleteOutlined,
+  EyeOutlined,
+  PrinterOutlined,
+  CheckOutlined,
+  CloseOutlined,
+  ReloadOutlined,
+} from '@ant-design/icons';
+import { journeyAPI, vehicleAPI, authAPI, branchAPI, companyAPI } from '../services/api';
+import moment from 'moment';
+
+const { Option } = Select;
+const { TabPane } = Tabs;
+
+const Journeys = ({ user }) => {
+  const [journeys, setJourneys] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [initialDataLoading, setInitialDataLoading] = useState(true);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [detailModalVisible, setDetailModalVisible] = useState(false);
+  const [selectedJourney, setSelectedJourney] = useState(null);
+  const [form] = Form.useForm();
+  const [endForm] = Form.useForm();
+  const [closeForm] = Form.useForm();
+  const [availableDrivers, setAvailableDrivers] = useState([]);
+  const [availableVehicles, setAvailableVehicles] = useState([]);
+  const [branches, setBranches] = useState([]);
+  const [companies, setCompanies] = useState([]);
+  const [routes, setRoutes] = useState([]);
+  const [selectedCompany, setSelectedCompany] = useState(null);
+  const [activeTab, setActiveTab] = useState('active');
+  const [showAddLegForm, setShowAddLegForm] = useState(false);
+  const [legForm] = Form.useForm();
+  const [vehicleStatusEnd, setVehicleStatusEnd] = useState(null);
+  const [vehicleStatusClose, setVehicleStatusClose] = useState(null);
+
+  // Fetch journeys based on active tab
+  const fetchJourneys = useCallback(async () => {
+    setLoading(true);
+    try {
+      const params = activeTab === 'active' ? { status: 'on_way' } : {};
+      const response = await journeyAPI.getJourneys(params);
+      setJourneys(response.data.results || response.data);
+    } catch (error) {
+      const errorMsg = error.response?.data?.detail || error.message || 'فشل في جلب الجولات';
+      message.error(errorMsg);
+      console.error('Error fetching journeys:', error);
+    } finally {
+      setLoading(false);
+    }
+  }, [activeTab]);
+
+  // Fetch initial data for dropdowns and filters
+  const fetchInitialData = useCallback(async () => {
+    setInitialDataLoading(true);
+    try {
+      const [driversRes, vehiclesRes, branchesRes, companiesRes] = await Promise.all([
+        authAPI.getDrivers(),
+        vehicleAPI.getAvailableVehicles(),
+        branchAPI.getBranches(),
+        companyAPI.getCompanies(),
+      ]);
+      
+      setAvailableDrivers(driversRes.data.results || driversRes.data);
+      setAvailableVehicles(vehiclesRes.data.results || vehiclesRes.data);
+      setBranches(branchesRes.data.results || branchesRes.data);
+      setCompanies(companiesRes.data.results || companiesRes.data);
+    } catch (error) {
+      const errorMsg = error.response?.data?.detail || error.message || 'فشل في جلب البيانات الأولية';
+      message.error(errorMsg);
+      console.error('Failed to fetch initial data:', error);
+    } finally {
+      setInitialDataLoading(false);
+    }
+  }, []);
+
+  // Load data on component mount and when active tab changes
+  useEffect(() => {
+    fetchJourneys();
+  }, [activeTab, fetchJourneys]);
+
+  // Load initial data once on mount
+  useEffect(() => {
+    fetchInitialData();
+  }, []);
+
+  // Handle company change and fetch routes
+  const handleCompanyChange = useCallback(async (companyId) => {
+    setSelectedCompany(companyId);
+    if (companyId) {
+      try {
+        const response = await companyAPI.getRoutes(companyId);
+        setRoutes(response.data.results || response.data);
+      } catch (error) {
+        const errorMsg = error.response?.data?.detail || 'فشل في جلب الخطوط';
+        message.error(errorMsg);
+        console.error('Failed to fetch routes:', error);
+        setRoutes([]);
+      }
+    } else {
+      setRoutes([]);
+    }
+  }, []);
+
+  const handleStartJourney = useCallback(async (values) => {
+    try {
+      await journeyAPI.startJourney(values);
+      message.success('تم بدء الجولة بنجاح');
+      setModalVisible(false);
+      form.resetFields();
+      setSelectedCompany(null);
+      setRoutes([]);
+      fetchJourneys();
+    } catch (error) {
+      console.error('Error starting journey:', error);
+      const errorMessage = error.response?.data?.error || 
+                          error.response?.data?.detail ||
+                          error.response?.data?.non_field_errors?.[0] ||
+                          (typeof error.response?.data === 'object' ? JSON.stringify(error.response?.data) : 'فشل في بدء الجولة');
+      message.error(errorMessage);
+    }
+  }, [form, fetchJourneys]);
+
+const handleEndJourney = useCallback(async (values) => {
+     if (!selectedJourney?.id) {
+       message.error('لا توجد جولة محددة');
+       return;
+     }
+     try {
+       await journeyAPI.endJourney(selectedJourney.id, values);
+       message.success('تم إنهاء الجولة بنجاح');
+       setDetailModalVisible(false);
+       setSelectedJourney(null);
+       endForm.resetFields();
+       fetchJourneys();
+     } catch (error) {
+       console.error('Error ending journey:', error);
+       const errorMsg = error.response?.data?.detail || error.message || 'فشل في إنهاء الجولة';
+       message.error(errorMsg);
+     }
+   }, [selectedJourney, endForm, fetchJourneys]);
+
+   const handleCloseJourney = useCallback(async (values) => {
+     if (!selectedJourney?.id) {
+       message.error('لا توجد جولة محددة');
+       return;
+     }
+     try {
+       await journeyAPI.closeJourney(selectedJourney.id, values);
+       message.success('تم إغلاق الجولة نهائياً');
+       setDetailModalVisible(false);
+       setSelectedJourney(null);
+       closeForm.resetFields();
+       fetchJourneys();
+     } catch (error) {
+       console.error('Error closing journey:', error);
+       const errorMsg = error.response?.data?.detail || error.message || 'فشل في إغلاق الجولة';
+       message.error(errorMsg);
+     }
+   }, [selectedJourney, closeForm, fetchJourneys]);
+
+  const handlePrintCard = useCallback(async (journeyId) => {
+    if (!journeyId) {
+      message.error('معرف الجولة مفقود');
+      return;
+    }
+    try {
+      await journeyAPI.printTripCard(journeyId);
+      message.success('تم طباعة كارت الرحلة بنجاح');
+    } catch (error) {
+      console.error('Error printing card:', error);
+      const errorMsg = error.response?.data?.detail || 'فشل في طباعة الكارت';
+      message.error(errorMsg);
+    }
+  }, []);
+
+  const handleReturnCard = useCallback(async (journeyId) => {
+    if (!journeyId) {
+      message.error('معرف الجولة مفقود');
+      return;
+    }
+    try {
+      await journeyAPI.returnTripCard(journeyId, '');
+      message.success('تم إرجاع كارت الرحلة بنجاح');
+      fetchJourneys();
+    } catch (error) {
+      console.error('Error returning card:', error);
+      const errorMsg = error.response?.data?.detail || 'فشل في إرجاع الكارت';
+      message.error(errorMsg);
+    }
+  }, [fetchJourneys]);
+
+  const handleAddLeg = useCallback(async (values) => {
+    if (!selectedJourney?.id) {
+      message.error('لا توجد جولة محددة');
+      return;
+    }
+    try {
+      await journeyAPI.createLeg(selectedJourney.id, values);
+      message.success('تم إضافة الرحلة الفرعية بنجاح');
+      legForm.resetFields();
+      setShowAddLegForm(false);
+      // Refresh journey details
+      const response = await journeyAPI.getJourney(selectedJourney.id);
+      setSelectedJourney(response.data);
+      fetchJourneys();
+    } catch (error) {
+      console.error('Error adding leg:', error);
+      const errorMsg = error.response?.data?.non_field_errors?.[0] || 
+                      error.response?.data?.detail || 
+                      'فشل في إضافة الرحلة';
+      message.error(errorMsg);
+    }
+  }, [selectedJourney, legForm, fetchJourneys]);
+
+  const showJourneyDetails = useCallback(async (journey) => {
+    if (!journey?.id) {
+      message.error('معرف الجولة مفقود');
+      return;
+    }
+    try {
+      const response = await journeyAPI.getJourney(journey.id);
+      setSelectedJourney(response.data);
+      setDetailModalVisible(true);
+      
+      // Pre-fill end form with calculated salary
+      endForm.setFieldsValue({
+        final_salary: response.data.calculated_final_salary,
+      });
+    } catch (error) {
+      console.error('Error fetching journey details:', error);
+      const errorMsg = error.response?.data?.detail || 'فشل في جلب تفاصيل الجولة';
+      message.error(errorMsg);
+    }
+  }, [endForm]);
+
+  const columns = [
+    {
+      title: 'رقم الجولة',
+      dataIndex: 'journey_number',
+      key: 'journey_number',
+      render: (text) => <strong>{text}</strong>,
+    },
+    {
+      title: 'السائق',
+      dataIndex: 'driver_name',
+      key: 'driver_name',
+    },
+    {
+      title: 'المركبة',
+      dataIndex: ['vehicle_info', 'plate_number'],
+      key: 'vehicle',
+    },
+    {
+      title: 'الفرع',
+      dataIndex: 'branch_name',
+      key: 'branch',
+    },
+    {
+      title: 'الحالة',
+      dataIndex: 'status',
+      key: 'status',
+      render: (status) => {
+        const statusMap = {
+          created: { color: 'blue', text: 'تم الإنشاء' },
+          on_way: { color: 'orange', text: 'في الطريق' },
+          completed: { color: 'green', text: 'مكتملة' },
+          broken: { color: 'red', text: 'ملغاة' },
+        };
+        const statusInfo = statusMap[status] || { color: 'default', text: status };
+        return <Tag color={statusInfo.color}>{statusInfo.text}</Tag>;
+      },
+    },
+    {
+      title: 'تاريخ البدء',
+      dataIndex: 'start_date',
+      key: 'start_date',
+      render: (date) => moment(date).format('YYYY-MM-DD HH:mm'),
+    },
+    {
+      title: 'الإجراءات',
+      key: 'actions',
+      render: (_, record) => (
+        <Space>
+          <Button
+            type="link"
+            icon={<EyeOutlined />}
+            onClick={() => showJourneyDetails(record)}
+          >
+            عرض
+          </Button>
+          {record.status === 'created' && (
+            <>
+              <Button
+                type="link"
+                icon={<PrinterOutlined />}
+                onClick={() => handlePrintCard(record.id)}
+              >
+                طباعة الكارت
+              </Button>
+              <Button
+                type="link"
+                icon={<CheckOutlined />}
+                onClick={() => {
+                  setSelectedJourney(record);
+                  setDetailModalVisible(true);
+                }}
+              >
+                بدء الرحلة
+              </Button>
+            </>
+          )}
+          {record.status === 'on_way' && (
+            <>
+              <Button
+                type="link"
+                icon={<CloseOutlined />}
+                danger
+                onClick={() => {
+                  setSelectedJourney(record);
+                  setDetailModalVisible(true);
+                }}
+              >
+                إغلاق نهائي
+              </Button>
+              <Button
+                type="link"
+                icon={<CloseOutlined />}
+                onClick={() => {
+                  setSelectedJourney(record);
+                  setDetailModalVisible(true);
+                }}
+              >
+                إنهاء الجولة
+              </Button>
+            </>
+          )}
+        </Space>
+      ),
+    },
+  ];
+
+  return (
+    <div>
+      <div className="page-header">
+        <h1>إدارة الجولات</h1>
+        <Space>
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={() => setModalVisible(true)}
+          >
+            جولة جديدة
+          </Button>
+        </Space>
+      </div>
+
+      <Card>
+        <Tabs activeKey={activeTab} onChange={setActiveTab}>
+          <TabPane tab="الجولات النشطة" key="active" />
+          <TabPane tab="كل الجولات" key="all" />
+        </Tabs>
+
+        <Table
+          columns={columns}
+          dataSource={journeys}
+          loading={loading}
+          rowKey="id"
+          pagination={{
+            showSizeChanger: true,
+            showQuickJumper: true,
+            showTotal: (total) => `إجمالي ${total} جولة`,
+          }}
+        />
+      </Card>
+
+      {/* Start Journey Modal */}
+      <Modal
+        title="بدء جولة جديدة"
+        visible={modalVisible}
+        onCancel={() => {
+          setModalVisible(false);
+          form.resetFields();
+        }}
+        footer={null}
+        width={600}
+      >
+        <Form
+          form={form}
+          layout="vertical"
+          onFinish={handleStartJourney}
+        >
+          <Row gutter={16}>
+            <Col span={12}>
+                <Form.Item
+                  name="driver"
+                  label="السائق"
+                  rules={[{ required: true, message: 'الرجاء اختيار السائق' }]}
+                >
+                  <Select placeholder="اختر السائق">
+                    {availableDrivers.map(driver => (
+                      <Option key={driver.id} value={Number(driver.user.id)}>
+                        {driver.user.username}
+                      </Option>
+                    ))}
+                  </Select>
+                </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                name="vehicle"
+                label="المركبة"
+                rules={[{ required: true, message: 'الرجاء اختيار المركبة' }]}
+              >
+                <Select placeholder="اختر المركبة">
+                  {availableVehicles.map(vehicle => (
+                    <Option key={vehicle.id} value={Number(vehicle.id)}>
+                      {vehicle.plate_number} - {vehicle.make} {vehicle.model}
+                    </Option>
+                  ))}
+                </Select>
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item
+                name="branch"
+                label="المكتب (الفرع)"
+                rules={[{ required: true, message: 'الرجاء اختيار المكتب' }]}
+              >
+                <Select placeholder="اختر المكتب">
+                  {branches.map(branch => (
+                    <Option key={branch.id} value={Number(branch.id)}>
+                      {branch.name}
+                    </Option>
+                  ))}
+                </Select>
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                name="company"
+                label="الشركة"
+                rules={[{ required: true, message: 'الرجاء اختيار الشركة' }]}
+              >
+                <Select placeholder="اختر الشركة" onChange={handleCompanyChange}>
+                  {companies.map(company => (
+                    <Option key={company.id} value={Number(company.id)}>
+                      {company.name}
+                    </Option>
+                  ))}
+                </Select>
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item
+                name="route"
+                label="خط السير"
+                rules={[{ required: true, message: 'الرجاء اختيار خط السير' }]}
+              >
+                <Select placeholder="اختر خط السير" disabled={!selectedCompany}>
+                  {routes.map(route => (
+                    <Option key={route.id} value={Number(route.id)}>
+                      {route.from_location} → {route.to_location}
+                    </Option>
+                  ))}
+                </Select>
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                name="trailer"
+                label="المقطورة"
+              >
+                <Select placeholder="اختر المقطورة (اختياري)" allowClear>
+                  {availableVehicles.filter(v => v.trailer_id).map(vehicle => (
+                    <Option key={vehicle.trailer_id} value={Number(vehicle.trailer_id)}>
+                      {vehicle.trailer?.plate_number || 'مقطورة بدون رقم'}
+                    </Option>
+                  ))}
+                </Select>
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item
+                name="night_allowance_rate"
+                label="معدل أجرة الليلة"
+                initialValue={150}
+                rules={[{ required: true, message: 'الرجاء إدخال معدل أجرة الليلة' }]}
+              >
+                <Input type="number" addonAfter="ج.م" />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                name="advance"
+                label="العهدة"
+                initialValue={0}
+              >
+                <Input type="number" placeholder="اختياري" addonAfter="ج.م" />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Form.Item>
+            <Space>
+              <Button type="primary" htmlType="submit">
+                بدء الجولة
+              </Button>
+              <Button onClick={() => {
+                setModalVisible(false);
+                form.resetFields();
+              }}>
+                إلغاء
+              </Button>
+            </Space>
+          </Form.Item>
+        </Form>
+      </Modal>
+
+      {/* Journey Details Modal */}
+      <Modal
+        title={`تفاصيل الجولة ${selectedJourney?.journey_number}`}
+        visible={detailModalVisible}
+        onCancel={() => {
+          setDetailModalVisible(false);
+          setSelectedJourney(null);
+          endForm.resetFields();
+        }}
+        footer={null}
+        width={800}
+      >
+        {selectedJourney && (
+          <Tabs defaultActiveKey="info">
+            <TabPane tab="معلومات أساسية" key="info">
+              <Descriptions bordered column={2}>
+                <Descriptions.Item label="رقم الجولة">
+                  {selectedJourney.journey_number}
+                </Descriptions.Item>
+                <Descriptions.Item label="السائق">
+                  {selectedJourney.driver_name}
+                </Descriptions.Item>
+                <Descriptions.Item label="المركبة">
+                  {selectedJourney.vehicle_info?.plate_number}
+                </Descriptions.Item>
+                <Descriptions.Item label="الفرع">
+                  {selectedJourney.branch_name}
+                </Descriptions.Item>
+                <Descriptions.Item label="الحالة">
+                  <Tag color={selectedJourney.status === 'completed' ? 'green' : 'orange'}>
+                    {selectedJourney.status === 'completed' ? 'مكتملة' : 'نشطة'}
+                  </Tag>
+                </Descriptions.Item>
+                <Descriptions.Item label="تاريخ البدء">
+                  {moment(selectedJourney.start_date).format('YYYY-MM-DD HH:mm')}
+                </Descriptions.Item>
+              </Descriptions>
+
+              <Row gutter={16} style={{ marginTop: 16 }}>
+                <Col span={6}>
+                  <Statistic title="المسافة الإجمالية" value={selectedJourney.total_distance} suffix="كم" />
+                </Col>
+                <Col span={6}>
+                  <Statistic title="تكلفة الوقود" value={selectedJourney.total_fuel_cost} suffix="ج.م" />
+                </Col>
+                <Col span={6}>
+                  <Statistic title="إجمالي الرواتب" value={selectedJourney.total_salaries} suffix="ج.م" />
+                </Col>
+                <Col span={6}>
+                  <Statistic title="الراتب النهائي" value={selectedJourney.calculated_final_salary} suffix="ج.م" />
+                </Col>
+              </Row>
+
+              {selectedJourney.status === 'on_way' && (
+                <div style={{ marginTop: 24 }}>
+                  <h4>إنهاء الجولة</h4>
+                  <Form form={endForm} layout="vertical" onFinish={handleEndJourney}>
+                    <Row gutter={16}>
+                      <Col span={8}>
+                        <Form.Item
+                          name="final_salary"
+                          label="الراتب النهائي"
+                          rules={[{ required: true, message: 'الرجاء إدخال الراتب النهائي' }]}
+                        >
+                          <Input type="number" addonAfter="ج.م" />
+                        </Form.Item>
+                      </Col>
+                      <Col span={8}>
+                        <Form.Item
+                          name="driver_status"
+                          label="حالة السائق"
+                          rules={[{ required: true, message: 'الرجاء اختيار حالة السائق' }]}
+                        >
+                          <Select>
+                            <Option value="available">متاح</Option>
+                            <Option value="leave">إجازة</Option>
+                            <Option value="sick_leave">إجازة مرضية</Option>
+                          </Select>
+                        </Form.Item>
+                      </Col>
+                      <Col span={8}>
+                        <Form.Item
+                          name="vehicle_status"
+                          label="حالة المركبة"
+                          rules={[{ required: true, message: 'الرجاء اختيار حالة المركبة' }]}
+                        >
+                          <Select onChange={(value) => setVehicleStatusEnd(value)}>
+                            <Option value="in_garage">في الجراج</Option>
+                            <Option value="in_maintenance">في الصيانة</Option>
+                          </Select>
+                        </Form.Item>
+                      </Col>
+                    </Row>
+                    
+                    {vehicleStatusEnd === 'in_maintenance' && (
+                      <Alert
+                        message="🔧 عند اختيار 'في الصيانة' يجب عليك:
+                        1. اختيار نوع العطل
+                        2. إدخال وصف تفصيلي للصيانة المطلوبة"
+                        type="warning"
+                        showIcon
+                        style={{ marginBottom: 16 }}
+                      />
+                    )}
+                    
+                    {vehicleStatusEnd === 'in_maintenance' && (
+                      <>
+                        <Row gutter={16}>
+                          <Col span={12}>
+                            <Form.Item
+                              name="defect_type"
+                              label="نوع العطل"
+                              rules={vehicleStatusEnd === 'in_maintenance' ? [
+                                { required: true, message: 'نوع العطل مطلوب عند اختيار الصيانة' }
+                              ] : []}
+                            >
+                              <Select placeholder="اختر نوع العطل">
+                                <Option value="engine">🚙 محرك</Option>
+                                <Option value="transmission">⚙️ ناقل حركة</Option>
+                                <Option value="suspension">🔧 تعليق</Option>
+                                <Option value="brakes">🛑 فرامل</Option>
+                                <Option value="electrical">⚡ كهربائي</Option>
+                                <Option value="tires">🛞 إطارات</Option>
+                                <Option value="other">📋 أخرى</Option>
+                              </Select>
+                            </Form.Item>
+                          </Col>
+                          <Col span={12}>
+                            <Form.Item
+                              name="maintenance_notes"
+                              label="وصف الصيانة المطلوبة"
+                              rules={vehicleStatusEnd === 'in_maintenance' ? [
+                                { required: true, message: 'وصف الصيانة مطلوب عند اختيار الصيانة' },
+                                { min: 10, message: 'يجب أن يكون الوصف 10 أحرف على الأقل' }
+                              ] : []}
+                            >
+                              <Input.TextArea 
+                                rows={3}
+                                placeholder="أدخل وصفاً تفصيلياً للمشاكل والصيانة المطلوبة"
+                              />
+                            </Form.Item>
+                          </Col>
+                        </Row>
+                      </>
+                    )}
+                    
+                    <Form.Item>
+                      <Space>
+                        <Button type="primary" htmlType="submit" icon={<CheckOutlined />}>
+                          إنهاء الجولة
+                        </Button>
+                        <Button onClick={() => handlePrintCard(selectedJourney.id)} icon={<PrinterOutlined />}>
+                          طباعة الكارت
+                        </Button>
+                        <Button onClick={() => handleReturnCard(selectedJourney.id)}>
+                          إرجاع الكارت
+                        </Button>
+                      </Space>
+                    </Form.Item>
+                  </Form>
+                </div>
+              )}
+            </TabPane>
+            <TabPane tab="الرحلات" key="legs">
+              <div style={{ marginBottom: 16 }}>
+                <Space wrap>
+                  <h3 style={{ margin: 0 }}>الرحلات الفرعية</h3>
+                  {selectedJourney.status === 'on_way' && (
+                    <Button 
+                      type="primary" 
+                      size="large"
+                      icon={<PlusOutlined />}
+                      onClick={() => setShowAddLegForm(true)}
+                      style={{ 
+                        backgroundColor: '#52c41a',
+                        borderColor: '#52c41a',
+                        fontWeight: 'bold'
+                      }}
+                    >
+                      + إضافة رحلة فرعية
+                    </Button>
+                  )}
+                  {selectedJourney.status !== 'on_way' && (
+                    <Tag color="red">الجولة مغلقة - لا يمكن إضافة رحلات جديدة</Tag>
+                  )}
+                </Space>
+              </div>
+              
+              {showAddLegForm && selectedJourney.status === 'on_way' && (
+                <Card 
+                  title="🛣️ إضافة رحلة فرعية جديدة" 
+                  size="small" 
+                  style={{ 
+                    marginBottom: 16,
+                    backgroundColor: '#f0f5ff',
+                    border: '2px solid #1890ff'
+                  }}
+                  extra={
+                    <Button 
+                      type="text"
+                      onClick={() => {
+                        setShowAddLegForm(false);
+                        legForm.resetFields();
+                      }}
+                    >
+                      ✕
+                    </Button>
+                  }
+                >
+                  <Form 
+                    form={legForm}
+                    layout="vertical"
+                    onFinish={handleAddLeg}
+                  >
+                    <Row gutter={16}>
+                      <Col span={6}>
+                        <Form.Item
+                          name="sequence_number"
+                          label="الرقم التسلسلي"
+                          initialValue={selectedJourney.legs?.length + 1 || 1}
+                          rules={[{ required: true }]}
+                        >
+                          <Input type="number" disabled />
+                        </Form.Item>
+                      </Col>
+                      <Col span={6}>
+                        <Form.Item
+                          name="trip_type"
+                          label="نوع الرحلة"
+                          initialValue="company"
+                          rules={[{ required: true }]}
+                        >
+                          <Select>
+                            <Option value="company">🏢 رحلة شركة</Option>
+                            <Option value="private">🚗 رحلة خاصة</Option>
+                          </Select>
+                        </Form.Item>
+                      </Col>
+                      <Col span={6}>
+                        <Form.Item
+                          name="distance_km"
+                          label="المسافة (كم)"
+                          rules={[{ required: true, message: 'أدخل المسافة' }]}
+                        >
+                          <Input type="number" placeholder="مثال: 50" />
+                        </Form.Item>
+                      </Col>
+                      <Col span={6}>
+                        <Form.Item
+                          name="salary"
+                          label="الراتب (ج.م)"
+                          rules={[{ required: true, message: 'أدخل الراتب' }]}
+                        >
+                          <Input type="number" placeholder="مثال: 200" />
+                        </Form.Item>
+                      </Col>
+                    </Row>
+                    <Row gutter={16}>
+                      <Col span={12}>
+                        <Form.Item
+                          name="from_location"
+                          label="من (نقطة البداية)"
+                          rules={[{ required: true, message: 'أدخل نقطة البداية' }]}
+                        >
+                          <Input placeholder="مثال: القاهرة" />
+                        </Form.Item>
+                      </Col>
+                      <Col span={12}>
+                        <Form.Item
+                          name="to_location"
+                          label="إلى (نقطة النهاية)"
+                          rules={[{ required: true, message: 'أدخل نقطة النهاية' }]}
+                        >
+                          <Input placeholder="مثال: الجيزة" />
+                        </Form.Item>
+                      </Col>
+                    </Row>
+                    <Row gutter={16}>
+                      <Col span={8}>
+                        <Form.Item
+                          name="odometer_start"
+                          label="عداد البداية"
+                          rules={[{ required: true, message: 'أدخل عداد البداية' }]}
+                        >
+                          <Input type="number" placeholder="مثال: 50000" />
+                        </Form.Item>
+                      </Col>
+                      <Col span={8}>
+                        <Form.Item
+                          name="odometer_end"
+                          label="عداد النهاية"
+                          rules={[{ required: true, message: 'أدخل عداد النهاية' }]}
+                        >
+                          <Input type="number" placeholder="مثال: 50050" />
+                        </Form.Item>
+                      </Col>
+                      <Col span={8}>
+                        <Form.Item
+                          name="fuel_liters"
+                          label="الوقود (لتر)"
+                          initialValue={0}
+                        >
+                          <Input type="number" step="0.1" placeholder="مثال: 10.5" />
+                        </Form.Item>
+                      </Col>
+                    </Row>
+                    <Row gutter={16}>
+                      <Col span={8}>
+                        <Form.Item
+                          name="fuel_cost"
+                          label="تكلفة الوقود (ج.م)"
+                          initialValue={0}
+                        >
+                          <Input type="number" placeholder="0" />
+                        </Form.Item>
+                      </Col>
+                      <Col span={8}>
+                        <Form.Item
+                          name="advance_amount"
+                          label="العهدة (ج.م)"
+                          initialValue={0}
+                        >
+                          <Input type="number" placeholder="0" />
+                        </Form.Item>
+                      </Col>
+                      <Col span={8}>
+                        <Form.Item
+                          name="expenses"
+                          label="المصروفات (ج.م)"
+                          initialValue={0}
+                        >
+                          <Input type="number" placeholder="0" />
+                        </Form.Item>
+                      </Col>
+                    </Row>
+                    <Form.Item>
+                      <Space size="large" wrap>
+                        <Button 
+                          type="primary" 
+                          size="large"
+                          htmlType="submit"
+                          style={{ 
+                            backgroundColor: '#52c41a',
+                            borderColor: '#52c41a',
+                            fontWeight: 'bold',
+                            paddingLeft: 30,
+                            paddingRight: 30
+                          }}
+                        >
+                          ✓ إضافة الرحلة
+                        </Button>
+                        <Button 
+                          size="large"
+                          onClick={() => {
+                            setShowAddLegForm(false);
+                            legForm.resetFields();
+                          }}
+                        >
+                          ✕ إلغاء
+                        </Button>
+                      </Space>
+                    </Form.Item>
+                  </Form>
+                </Card>
+              )}
+              
+              <Table
+                dataSource={selectedJourney.legs}
+                rowKey="id"
+                pagination={false}
+                size="small"
+                columns={[
+                  { 
+                    title: '#', 
+                    dataIndex: 'sequence_number',
+                    width: 50,
+                    render: (val) => <strong>{val}</strong>
+                  },
+                  { 
+                    title: 'من', 
+                    dataIndex: 'from_location',
+                    render: (val) => <span style={{ fontWeight: 'bold' }}>{val}</span>
+                  },
+                  { 
+                    title: 'إلى', 
+                    dataIndex: 'to_location',
+                    render: (val) => <span style={{ fontWeight: 'bold' }}>{val}</span>
+                  },
+                  { 
+                    title: 'المسافة', 
+                    dataIndex: 'distance_km', 
+                    render: (val) => <span style={{ color: '#1890ff', fontWeight: 'bold' }}>{val} كم</span>,
+                    width: 100
+                  },
+                  { 
+                    title: 'الراتب', 
+                    dataIndex: 'salary', 
+                    render: (val) => <span style={{ color: '#52c41a', fontWeight: 'bold' }}>{val} ج.م</span>,
+                    width: 100
+                  },
+                  { 
+                    title: 'الوقود', 
+                    dataIndex: 'fuel_liters', 
+                    render: (val) => `${val} ل`,
+                    width: 80
+                  },
+                  { 
+                    title: 'النوع', 
+                    dataIndex: 'trip_type', 
+                    render: (val) => (
+                      <Tag color={val === 'company' ? 'blue' : 'orange'}>
+                        {val === 'company' ? '🏢 شركة' : '🚗 خاص'}
+                      </Tag>
+                    ),
+                    width: 100
+                  },
+                ]}
+                scroll={{ x: 'max-content' }}
+              />
+            </TabPane>
+<TabPane tab="السلف" key="advances">
+               <Table
+                 dataSource={selectedJourney.advances}
+                 rowKey="id"
+                 pagination={false}
+                 size="small"
+                 columns={[
+                   { title: 'المبلغ', dataIndex: 'amount', render: (val) => `${val} ج.م` },
+                   { title: 'السبب', dataIndex: 'reason' },
+                   { title: 'تم الخصم', dataIndex: 'is_deducted', render: (val) => val ? 'نعم' : 'لا' },
+                   { title: 'تاريخ التسليم', dataIndex: 'given_at', render: (val) => moment(val).format('YYYY-MM-DD') },
+                 ]}
+               />
+             </TabPane>
+             {selectedJourney.status === 'on_way' && (
+               <TabPane tab="🚫 إغلاق نهائي" key="close">
+                 <div style={{ marginTop: 16 }}>
+                   <Alert
+                     message="تحذير"
+                     description="سيتم إغلاق هذه الجولة نهائياً ولا يمكن التراجع عن هذا الإجراء. سيتم إلغاء جميع الرحلات الفرعية القادمة."
+                     type="error"
+                     showIcon
+                     style={{ marginBottom: 16 }}
+                   />
+                   <Form form={closeForm} layout="vertical" onFinish={handleCloseJourney}>
+                     <Row gutter={16}>
+                       <Col span={8}>
+                         <Form.Item
+                           name="final_salary"
+                           label="الراتب النهائي"
+                           rules={[{ required: true, message: 'الرجاء إدخال الراتب النهائي' }]}
+                         >
+                           <Input type="number" addonAfter="ج.م" placeholder="0" />
+                         </Form.Item>
+                       </Col>
+                       <Col span={8}>
+                         <Form.Item
+                           name="driver_status"
+                           label="حالة السائق"
+                           rules={[{ required: true, message: 'الرجاء اختيار حالة السائق' }]}
+                         >
+                           <Select>
+                             <Option value="available">متاح</Option>
+                             <Option value="leave">إجازة</Option>
+                             <Option value="sick_leave">إجازة مرضية</Option>
+                           </Select>
+                         </Form.Item>
+                       </Col>
+                       <Col span={8}>
+                         <Form.Item
+                           name="vehicle_status"
+                           label="حالة المركبة"
+                           rules={[{ required: true, message: 'الرجاء اختيار حالة المركبة' }]}
+                         >
+                           <Select onChange={(value) => setVehicleStatusClose(value)}>
+                             <Option value="in_garage">في الجراج</Option>
+                             <Option value="in_maintenance">في الصيانة</Option>
+                           </Select>
+                         </Form.Item>
+                       </Col>
+                     </Row>
+                     
+                     {vehicleStatusClose === 'in_maintenance' && (
+                       <Alert
+                         message="🔧 عند اختيار 'في الصيانة' يجب عليك:
+                         1. اختيار نوع العطل
+                         2. إدخال وصف تفصيلي للصيانة المطلوبة"
+                         type="warning"
+                         showIcon
+                         style={{ marginBottom: 16 }}
+                       />
+                     )}
+                     
+                     {vehicleStatusClose === 'in_maintenance' && (
+                       <>
+                         <Row gutter={16}>
+                           <Col span={12}>
+                             <Form.Item
+                               name="defect_type"
+                               label="نوع العطل"
+                               rules={vehicleStatusClose === 'in_maintenance' ? [
+                                 { required: true, message: 'نوع العطل مطلوب عند اختيار الصيانة' }
+                               ] : []}
+                             >
+                               <Select placeholder="اختر نوع العطل">
+                                 <Option value="engine">🚙 محرك</Option>
+                                 <Option value="transmission">⚙️ ناقل حركة</Option>
+                                 <Option value="suspension">🔧 تعليق</Option>
+                                 <Option value="brakes">🛑 فرامل</Option>
+                                 <Option value="electrical">⚡ كهربائي</Option>
+                                 <Option value="tires">🛞 إطارات</Option>
+                                 <Option value="other">📋 أخرى</Option>
+                               </Select>
+                             </Form.Item>
+                           </Col>
+                           <Col span={12}>
+                             <Form.Item
+                               name="maintenance_notes"
+                               label="وصف الصيانة المطلوبة"
+                               rules={vehicleStatusClose === 'in_maintenance' ? [
+                                 { required: true, message: 'وصف الصيانة مطلوب عند اختيار الصيانة' },
+                                 { min: 10, message: 'يجب أن يكون الوصف 10 أحرف على الأقل' }
+                               ] : []}
+                             >
+                               <Input.TextArea 
+                                 rows={3}
+                                 placeholder="أدخل وصفاً تفصيلياً للمشاكل والصيانة المطلوبة"
+                               />
+                             </Form.Item>
+                           </Col>
+                         </Row>
+                       </>
+                     )}
+                     
+                     <Row gutter={16}>
+                       <Col span={24}>
+                         <Form.Item name="close_reason" label="سبب الإغلاق">
+                           <Input.TextArea rows={3} placeholder="أدخل سبب إغلاق الجولة" />
+                         </Form.Item>
+                       </Col>
+                     </Row>
+                     <Form.Item>
+                       <Space>
+                         <Button
+                           type="primary"
+                           danger
+                           htmlType="submit"
+                           icon={<CloseOutlined />}
+                           size="large"
+                         >
+                           تأكيد الإغلاق النهائي
+                         </Button>
+                         <Button
+                           onClick={() => {
+                             closeForm.resetFields();
+                           }}
+                         >
+                           إعادة تعيين
+                         </Button>
+                       </Space>
+                     </Form.Item>
+                   </Form>
+                 </div>
+               </TabPane>
+             )}
+           </Tabs>
+        )}
+      </Modal>
+    </div>
+  );
+};
+
+export default Journeys;

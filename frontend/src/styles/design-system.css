@@ -1,0 +1,283 @@
+:root {
+  --ds-navy: #123b70;
+  --ds-blue: #1762a5;
+  --ds-blue-dark: #0e4f88;
+  --ds-gold: #d59833;
+  --ds-green: #23865b;
+  --ds-red: #c64a4a;
+  --ds-ink: #1d3552;
+  --ds-muted: #718198;
+  --ds-line: #dce5ef;
+  --ds-surface: #ffffff;
+  --ds-background: #f2f6fb;
+  --ds-radius: 10px;
+  --ds-shadow: 0 5px 18px rgba(18, 59, 112, 0.08);
+}
+
+[data-theme='dark'] {
+  --ds-navy: #102b4b;
+  --ds-blue: #66b2e8;
+  --ds-blue-dark: #4c9fce;
+  --ds-gold: #e1a34b;
+  --ds-green: #54bd8c;
+  --ds-red: #e47474;
+  --ds-ink: #e9f0f8;
+  --ds-muted: #a3b1c2;
+  --ds-line: #33465e;
+  --ds-surface: #192638;
+  --ds-background: #111b29;
+  --ds-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+}
+
+html,
+body,
+#root {
+  font-family: 'Cairo', 'Tajawal', 'IBM Plex Sans Arabic', 'Noto Sans Arabic', Tahoma, Arial, sans-serif;
+  direction: rtl;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background: var(--ds-background);
+  color: var(--ds-ink);
+}
+
+.app-sidebar,
+.app-sidebar .ant-layout-sider-children {
+  background: var(--ds-navy) !important;
+}
+
+.app-menu.ant-menu-dark .ant-menu-item-selected,
+.app-shell--dashboard .app-menu.ant-menu-dark .ant-menu-item-selected {
+  background: var(--ds-blue) !important;
+  box-shadow: inset -3px 0 var(--ds-gold);
+}
+
+.app-topbar.ant-layout-header {
+  background: var(--ds-surface) !important;
+  border-bottom: 1px solid var(--ds-line);
+  box-shadow: 0 3px 14px rgba(18, 59, 112, 0.06);
+}
+
+.app-topbar__context strong,
+.app-user-menu__name,
+.page-header h1,
+.maintenance-page-header h1,
+.app-shell .ant-card-head-title,
+.app-shell .ant-statistic-content {
+  color: var(--ds-ink);
+}
+
+.app-main-content.ant-layout-content,
+.app-shell--dashboard .app-main-content.ant-layout-content {
+  background: var(--ds-background) !important;
+}
+
+.app-shell .ant-card,
+.app-shell .ant-card-head,
+.app-shell .table-container,
+.app-shell .form-section,
+.app-shell .professional-card,
+.app-shell .page-header,
+.app-shell .maintenance-page-header,
+.app-shell .journeys-list-card,
+.app-shell .garage-metric-card {
+  background: var(--ds-surface);
+  border-color: var(--ds-line);
+  border-radius: var(--ds-radius);
+  box-shadow: var(--ds-shadow);
+}
+
+.app-shell .ant-card {
+  overflow: hidden;
+}
+
+.app-shell .page-header,
+.app-shell .maintenance-page-header {
+  border-inline-start: 4px solid var(--ds-gold);
+}
+
+.app-shell .page-header h1,
+.app-shell .maintenance-page-header h1 {
+  font-size: 23px;
+  font-weight: 800;
+  background: none;
+  -webkit-text-fill-color: initial;
+}
+
+.app-shell .ant-btn {
+  min-height: 36px;
+  border-radius: 8px;
+  font-weight: 650;
+  box-shadow: none;
+}
+
+.app-shell .ant-btn-primary {
+  color: #fff;
+  border-color: var(--ds-blue);
+  background: var(--ds-blue);
+}
+
+.app-shell .ant-btn-primary:hover,
+.app-shell .ant-btn-primary:focus {
+  border-color: var(--ds-blue-dark);
+  background: var(--ds-blue-dark);
+}
+
+.app-shell .ant-btn-dangerous {
+  color: var(--ds-red);
+  border-color: var(--ds-red);
+}
+
+.app-shell .ant-table {
+  color: var(--ds-ink);
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius);
+  overflow: hidden;
+}
+
+.app-shell .ant-table-thead > tr > th {
+  color: var(--ds-ink);
+  background: var(--surface-muted) !important;
+  border-bottom: 1px solid var(--ds-line);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.app-shell .ant-table-tbody > tr > td {
+  color: var(--ds-ink);
+  background: var(--ds-surface);
+  border-bottom: 1px solid var(--ds-line);
+}
+
+.app-shell .ant-table-tbody > tr:hover > td {
+  background: var(--surface-muted) !important;
+}
+
+.app-shell .ant-tabs-tab {
+  min-height: 42px;
+  color: var(--ds-muted);
+  font-weight: 700;
+}
+
+.app-shell .ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: var(--ds-blue);
+}
+
+.app-shell .ant-tabs-ink-bar {
+  height: 3px;
+  background: var(--ds-gold) !important;
+}
+
+.app-shell .ant-input,
+.app-shell .ant-input-affix-wrapper,
+.app-shell .ant-input-number,
+.app-shell .ant-select-selector,
+.app-shell .ant-picker,
+.app-shell textarea {
+  min-height: 38px;
+  color: var(--ds-ink);
+  background: var(--ds-surface);
+  border-color: var(--ds-line) !important;
+  border-radius: 8px;
+}
+
+.app-shell .ant-form-item-label > label {
+  color: var(--ds-ink);
+  font-weight: 700;
+}
+
+.app-shell .ant-modal-content,
+.app-shell .ant-modal-header,
+.app-shell .ant-drawer-content,
+.app-shell .ant-drawer-header {
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  border-color: var(--ds-line);
+}
+
+.app-shell .ant-modal-title,
+.app-shell .ant-drawer-title {
+  color: var(--ds-ink);
+  font-weight: 800;
+}
+
+.app-shell .ant-modal {
+  top: 18px;
+}
+
+.app-shell .ant-modal-content {
+  border: 1px solid var(--ds-line);
+  border-radius: 12px;
+  box-shadow: 0 18px 48px rgba(18, 59, 112, 0.22);
+}
+
+.app-shell .ant-modal-body,
+.app-shell .ant-drawer-body {
+  max-height: calc(100vh - 180px);
+  overflow-y: auto;
+}
+
+.app-shell .ant-tag-green {
+  color: #176f4d;
+  background: #edf8f3;
+  border-color: #b9dfce;
+}
+
+.app-shell .ant-tag-red {
+  color: #a93d3d;
+  background: #fff2f2;
+  border-color: #efc2c2;
+}
+
+.app-shell .ant-tag-gold,
+.app-shell .ant-tag-orange {
+  color: #98600e;
+  background: #fff7e8;
+  border-color: #eed49f;
+}
+
+[data-theme='dark'] .app-shell .ant-tag-green {
+  color: #8fe0b9;
+  background: rgba(84, 189, 140, 0.12);
+  border-color: rgba(84, 189, 140, 0.32);
+}
+
+[data-theme='dark'] .app-shell .ant-tag-red {
+  color: #f2aaaa;
+  background: rgba(228, 116, 116, 0.12);
+  border-color: rgba(228, 116, 116, 0.32);
+}
+
+[data-theme='dark'] .app-shell .ant-tag-gold,
+[data-theme='dark'] .app-shell .ant-tag-orange {
+  color: #f2c879;
+  background: rgba(225, 163, 75, 0.12);
+  border-color: rgba(225, 163, 75, 0.32);
+}
+
+@media (max-width: 768px) {
+  .app-shell .page-header,
+  .app-shell .maintenance-page-header {
+    align-items: flex-start;
+  }
+
+  .app-shell .page-header h1,
+  .app-shell .maintenance-page-header h1 {
+    font-size: 20px;
+  }
+
+  .app-shell .ant-table-wrapper {
+    border: 1px solid var(--ds-line);
+    border-radius: var(--ds-radius);
+  }
+
+  .app-shell .ant-modal {
+    max-width: calc(100vw - 16px);
+    margin: 8px auto;
+  }
+}
