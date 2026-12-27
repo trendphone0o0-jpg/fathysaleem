@@ -1,8 +1,9 @@
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import path, include, re_path
 from django.conf import settings
 from django.conf.urls.static import static
 from django.http import JsonResponse
+from django.views.generic import TemplateView
 
 def api_info(request):
     """API info endpoint for root URL"""
@@ -29,7 +30,7 @@ def api_info(request):
     })
 
 urlpatterns = [
-    path('', api_info, name='api-info'),
+    path('api-info/', api_info, name='api-info'),
     path('admin/', admin.site.urls),
     path('api/auth/', include('apps.authentication.urls')),
     path('api/branches/', include('apps.branches.urls')),
@@ -43,6 +44,10 @@ urlpatterns = [
     path('api/rental/', include('apps.rental_shops.urls')),
     path('api/alerts/', include('apps.alerts.urls')),
     path('api/settings/', include('apps.settings.urls')),
+]
+
+urlpatterns += [
+    re_path(r'^(?!api(?:/|$)|admin(?:/|$)|static(?:/|$)|media(?:/|$)).*$', TemplateView.as_view(template_name='frontend/index.html')),
 ]
 
 if settings.DEBUG:
