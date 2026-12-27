@@ -221,6 +221,97 @@
   padding: 16px 18px 13px;
 }
 
+/* Unified data presentation across application pages */
+.app-shell .app-page-container {
+  min-width: 0;
+}
+
+.app-shell .ant-layout-content,
+.app-shell .app-main-content.ant-layout-content {
+  min-width: 0;
+}
+
+.app-shell .ant-card,
+.app-shell .professional-card,
+.app-shell .table-container,
+.app-shell .form-section,
+.app-shell .journeys-list-card,
+.app-shell .garage-metric-card {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.app-shell .ant-table-wrapper,
+.app-shell .ant-table-container,
+.app-shell .table-container {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.app-shell .ant-table {
+  min-width: 760px;
+}
+
+.app-shell .ant-table-tbody > tr > td,
+.app-shell .ant-table-thead > tr > th {
+  vertical-align: middle;
+}
+
+.app-shell .ant-table-thead > tr > th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  white-space: nowrap;
+}
+
+.app-shell .ant-table-tbody > tr > td {
+  line-height: 1.55;
+}
+
+.app-shell .ant-table-tbody > tr:nth-child(even) > td {
+  background: color-mix(in srgb, var(--ui-blue-soft) 28%, var(--ui-surface));
+}
+
+.app-shell .ant-table-tbody > tr:hover > td {
+  background: var(--ui-blue-soft) !important;
+}
+
+.app-shell .ant-card-body,
+.app-shell .professional-card,
+.app-shell .form-section,
+.app-shell .table-container {
+  overflow-wrap: anywhere;
+}
+
+.app-shell .ant-form {
+  min-width: 0;
+}
+
+.app-shell .ant-form-inline,
+.app-shell .ant-row {
+  max-width: 100%;
+}
+
+.app-shell .ant-space,
+.app-shell .ant-space-item {
+  max-width: 100%;
+}
+
+.app-shell .ant-tabs-content-holder {
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.app-shell .ant-pagination {
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 8px;
+}
+
+.app-shell .ant-modal {
+  max-width: calc(100vw - 32px);
+}
+
 @media (max-width: 768px) {
   .app-shell--dashboard > .app-sidebar {
     width: 252px !important;
@@ -239,5 +330,47 @@
 
   .dashboard-topbar {
     padding-inline: 12px;
+  }
+
+  .app-shell:not(.app-shell--dashboard) .app-main-content.ant-layout-content {
+    margin: 0 !important;
+    padding: 12px !important;
+  }
+
+  .app-shell .app-page-container {
+    padding-inline: 0;
+  }
+
+  .app-shell .ant-card,
+  .app-shell .professional-card,
+  .app-shell .form-section,
+  .app-shell .table-container,
+  .app-shell .page-header,
+  .app-shell .maintenance-hero {
+    border-radius: 9px;
+  }
+
+  .app-shell .ant-card-body,
+  .app-shell .professional-card,
+  .app-shell .form-section,
+  .app-shell .table-container {
+    padding: 12px;
+  }
+
+  .app-shell .app-quick-actions {
+    align-items: stretch;
+  }
+
+  .app-shell .app-quick-actions .ant-space {
+    width: 100%;
+  }
+
+  .app-shell .ant-modal-body,
+  .app-shell .ant-drawer-body {
+    padding: 16px 12px;
+  }
+
+  .app-shell .ant-table {
+    min-width: 680px;
   }
 }
