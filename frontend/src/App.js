@@ -68,6 +68,7 @@ import './App.css';
 import './styles/professional.css';
 import './styles/app-theme.css';
 import './styles/design-system.css';
+import './styles/ui-refresh.css';
 
 const { Header, Sider, Content } = Layout;
 

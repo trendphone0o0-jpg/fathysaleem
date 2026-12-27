@@ -1,0 +1,243 @@
+:root {
+  --ui-navy: #123b70;
+  --ui-blue: #1769aa;
+  --ui-blue-dark: #0f4f87;
+  --ui-blue-soft: #edf4fb;
+  --ui-background: #f3f6fa;
+  --ui-surface: #ffffff;
+  --ui-text: #203044;
+  --ui-muted: #74849a;
+  --ui-line: #dde5ef;
+}
+
+[data-theme='dark'] {
+  --ui-navy: #102b4b;
+  --ui-blue: #65aee0;
+  --ui-blue-dark: #4c99c8;
+  --ui-blue-soft: #1d3148;
+  --ui-background: #111927;
+  --ui-surface: #182436;
+  --ui-text: #edf3f9;
+  --ui-muted: #aab8c8;
+  --ui-line: #33465d;
+}
+
+.app-shell {
+  background: var(--ui-background);
+}
+
+.app-shell--dashboard > .app-sidebar,
+.app-shell--dashboard > .app-sidebar .ant-layout-sider-children,
+.app-shell--dashboard .app-menu,
+.app-sidebar,
+.app-sidebar .ant-layout-sider-children {
+  background: var(--ui-navy) !important;
+}
+
+.app-shell--dashboard > .app-sidebar {
+  width: 232px !important;
+  min-width: 232px !important;
+  max-width: 232px !important;
+  border-inline-end: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.app-sidebar .app-brand {
+  min-height: 148px;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.1), transparent 55%),
+    transparent;
+}
+
+.app-sidebar .app-brand__logo {
+  width: 78px;
+  height: 72px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 22px rgba(5, 28, 58, 0.22);
+}
+
+.app-sidebar .app-brand__name {
+  font-size: 16px;
+  letter-spacing: 0;
+}
+
+.app-sidebar .app-brand__caption {
+  color: #b9cbe0;
+}
+
+.app-menu.ant-menu-dark {
+  padding: 10px 8px 20px;
+}
+
+.app-menu.ant-menu-dark .ant-menu-item,
+.app-menu.ant-menu-dark .ant-menu-submenu-title {
+  min-height: 42px;
+  margin: 3px 0;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 42px;
+}
+
+.app-menu.ant-menu-dark .ant-menu-item-selected,
+.app-shell--dashboard .app-menu.ant-menu-dark .ant-menu-item-selected,
+.app-shell--dashboard .app-menu.ant-menu-dark .ant-menu-submenu-selected > .ant-menu-submenu-title {
+  border-inline-end: 0 !important;
+  background: var(--ui-blue) !important;
+  box-shadow: 0 7px 18px rgba(8, 50, 91, 0.18);
+}
+
+.app-menu.ant-menu-dark .ant-menu-sub {
+  background: rgba(5, 29, 61, 0.22) !important;
+}
+
+.app-topbar.ant-layout-header,
+.dashboard-topbar {
+  height: 70px;
+  background: var(--ui-surface) !important;
+  border-bottom: 1px solid var(--ui-line);
+  box-shadow: 0 3px 16px rgba(30, 63, 104, 0.055);
+}
+
+.app-topbar__context strong,
+.dashboard-topbar__title h1 {
+  color: var(--ui-navy);
+}
+
+.app-shell .app-main-content.ant-layout-content,
+.app-shell--dashboard .app-main-content.ant-layout-content {
+  background: var(--ui-background) !important;
+}
+
+.app-shell .app-quick-actions {
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+  background: var(--ui-surface);
+  box-shadow: 0 5px 18px rgba(30, 63, 104, 0.055);
+}
+
+.app-shell .ant-card,
+.app-shell .professional-card,
+.app-shell .page-header,
+.app-shell .maintenance-hero,
+.app-shell .warehouse-header,
+.app-shell .section-header,
+.dashboard-panel,
+.dashboard-metric {
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+  background: var(--ui-surface);
+  box-shadow: 0 5px 18px rgba(30, 63, 104, 0.06);
+}
+
+.app-shell .ant-card-head,
+.dashboard-panel__heading {
+  background: var(--ui-surface);
+  border-bottom: 1px solid var(--ui-line);
+}
+
+.app-shell .ant-btn-primary,
+.dashboard-panel .ant-btn-primary {
+  border-color: var(--ui-blue);
+  background: var(--ui-blue);
+  box-shadow: 0 5px 12px rgba(23, 105, 170, 0.18);
+}
+
+.app-shell .ant-btn-primary:hover,
+.app-shell .ant-btn-primary:focus,
+.dashboard-panel .ant-btn-primary:hover {
+  border-color: var(--ui-blue-dark);
+  background: var(--ui-blue-dark);
+}
+
+.app-shell .page-header,
+.app-shell .maintenance-hero,
+.app-shell .warehouse-header,
+.app-shell .section-header {
+  border-inline-start: 4px solid var(--ui-blue);
+  box-shadow: 0 5px 18px rgba(30, 63, 104, 0.06);
+}
+
+.app-shell .page-header h1,
+.app-shell .maintenance-hero h1 {
+  color: var(--ui-navy);
+}
+
+.app-shell .ant-table {
+  border: 1px solid var(--ui-line);
+  border-radius: 10px;
+  background: var(--ui-surface);
+  overflow: hidden;
+}
+
+.app-shell .ant-table-thead > tr > th {
+  background: var(--ui-blue-soft) !important;
+  color: var(--ui-text);
+  border-bottom: 1px solid var(--ui-line);
+  font-weight: 800;
+}
+
+.app-shell .ant-tabs-ink-bar {
+  background: var(--ui-blue) !important;
+}
+
+.app-shell .ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: var(--ui-blue) !important;
+}
+
+.theme-switcher {
+  border-color: var(--ui-line);
+  background: var(--ui-blue-soft);
+}
+
+.theme-option.active,
+.theme-option:hover {
+  background: var(--ui-blue);
+}
+
+.dashboard-topbar {
+  padding-inline: 22px;
+}
+
+.reference-dashboard {
+  --dashboard-navy: var(--ui-navy);
+  --dashboard-blue: var(--ui-blue);
+  background: var(--ui-background);
+}
+
+.dashboard-metrics {
+  gap: 14px;
+}
+
+.dashboard-metric {
+  min-height: 88px;
+}
+
+.dashboard-panel {
+  overflow: hidden;
+}
+
+.dashboard-panel__heading {
+  padding: 16px 18px 13px;
+}
+
+@media (max-width: 768px) {
+  .app-shell--dashboard > .app-sidebar {
+    width: 252px !important;
+    min-width: 252px !important;
+    max-width: 252px !important;
+  }
+
+  .app-topbar.ant-layout-header,
+  .dashboard-topbar {
+    height: 64px;
+  }
+
+  .app-shell .app-quick-actions {
+    padding: 10px;
+  }
+
+  .dashboard-topbar {
+    padding-inline: 12px;
+  }
+}
