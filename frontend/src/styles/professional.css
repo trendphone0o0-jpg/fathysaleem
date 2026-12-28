@@ -634,32 +634,32 @@
   display: flex;
   height: 100%;
   flex-direction: column;
-  gap: 14px;
-  padding: 16px;
+  gap: 12px;
+  padding: 14px;
 }
 
 .garage-entity-card__visual {
   display: flex;
-  min-height: 174px;
+  min-height: 158px;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 8px;
+  gap: 7px;
   text-align: center;
 }
 
 .garage-vehicle-card__image,
 .garage-vehicle-card__image img {
   width: 100%;
-  height: 132px;
-  border-radius: 10px;
+  height: 118px;
+  border-radius: 9px;
   object-fit: cover;
 }
 
 .garage-vehicle-card__placeholder {
   display: grid;
   width: 100%;
-  height: 132px;
+  height: 118px;
   place-items: center;
   border-radius: 10px;
   background:
@@ -677,10 +677,10 @@
 
 .garage-entity-card__details {
   display: grid;
-  gap: 9px;
-  padding: 12px;
+  gap: 7px;
+  padding: 10px;
   border: 1px solid var(--garage-line);
-  border-radius: 10px;
+  border-radius: 9px;
   background: var(--garage-surface-soft);
 }
 
@@ -689,7 +689,8 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 10px;
-  font-size: 12px;
+  font-size: 11.5px;
+  line-height: 1.35;
 }
 
 .garage-entity-card__details span {
@@ -711,10 +712,10 @@
 
 .garage-driver-card__identity {
   display: grid;
-  min-height: 92px;
-  grid-template-columns: 64px minmax(0, 1fr);
+  min-height: 82px;
+  grid-template-columns: 58px minmax(0, 1fr);
   align-items: center;
-  gap: 8px 12px;
+  gap: 6px 10px;
 }
 
 .garage-driver-card__avatar {
@@ -731,7 +732,7 @@
   margin: 0;
   color: var(--garage-text);
   cursor: pointer;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 800;
   text-overflow: ellipsis;
   white-space: nowrap;
