@@ -313,10 +313,38 @@
 }
 
 @media (max-width: 768px) {
-  .app-shell--dashboard > .app-sidebar {
+  .app-shell,
+  .app-shell--dashboard,
+  .app-shell--dashboard .app-dashboard-workspace {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .app-shell--dashboard > .app-sidebar,
+  .app-shell > .app-sidebar {
+    position: fixed !important;
+    top: 0;
+    right: 0;
+    bottom: 0;
     width: 252px !important;
     min-width: 252px !important;
     max-width: 252px !important;
+    z-index: 1001;
+  }
+
+  .app-shell--dashboard > .app-sidebar.ant-layout-sider-collapsed,
+  .app-shell > .app-sidebar.ant-layout-sider-collapsed {
+    transform: translateX(105%) !important;
+  }
+
+  .app-shell--dashboard > .app-sidebar:not(.ant-layout-sider-collapsed),
+  .app-shell > .app-sidebar:not(.ant-layout-sider-collapsed) {
+    transform: translateX(0) !important;
+  }
+
+  .app-shell--dashboard .app-dashboard-workspace,
+  .app-dashboard-workspace {
+    width: 100% !important;
   }
 
   .app-topbar.ant-layout-header,
@@ -325,11 +353,77 @@
   }
 
   .app-shell .app-quick-actions {
+    flex-direction: column;
+    align-items: stretch;
     padding: 10px;
   }
 
   .dashboard-topbar {
     padding-inline: 12px;
+  }
+
+  .dashboard-topbar__brand {
+    min-width: auto;
+  }
+
+  .dashboard-topbar__brand div {
+    display: none;
+  }
+
+  .dashboard-topbar__title {
+    text-align: right;
+  }
+
+  .dashboard-topbar__tools {
+    gap: 6px;
+  }
+
+  .dashboard-metrics,
+  .dashboard-middle-grid,
+  .dashboard-lower-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .dashboard-metric,
+  .dashboard-panel,
+  .dashboard-technician {
+    min-width: 0;
+  }
+
+  .app-shell .app-page-container,
+  .app-shell .ant-layout-content,
+  .app-shell .ant-card,
+  .app-shell .garage-metric-card,
+  .app-shell .professional-card,
+  .app-shell .table-container,
+  .app-shell .form-section {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .app-shell .ant-table-wrapper,
+  .app-shell .ant-table-container {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .app-shell .ant-tabs-nav {
+    overflow-x: auto;
+  }
+
+  .app-shell .ant-tabs-tab {
+    flex: 0 0 auto;
+  }
+
+  .app-shell .ant-row,
+  .app-shell .ant-form {
+    min-width: 0;
+  }
+
+  .app-shell .ant-modal {
+    width: calc(100vw - 20px) !important;
+    max-width: calc(100vw - 20px) !important;
+    margin: 10px auto;
   }
 
   .app-shell:not(.app-shell--dashboard) .app-main-content.ant-layout-content {
