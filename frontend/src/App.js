@@ -62,7 +62,6 @@ import ControlCenter from './pages/ControlCenter';
 import TripCardArchive from './pages/TripCardArchive';
 import VehicleLifecycle from './pages/VehicleLifecycle';
 import AlertCenter from './pages/AlertCenter';
-import ComingSoonPage from './pages/ComingSoonPage';
 import { authAPI, settingsAPI } from './services/api';
 import './App.css';
 import './styles/professional.css';
@@ -564,34 +563,18 @@ function AppContent() {
             <Route path="/rental" element={<RentalShops user={user} />} />
             <Route path="/trip-card-archive" element={<TripCardArchive user={user} />} />
 
-            <Route path="/contracts" element={<ComingSoonPage title="العقود" description="إدارة العقود والتجديدات والشروط." />} />
-            <Route path="/person-files" element={<ComingSoonPage title="ملفات الأشخاص" description="ملفات الموظفين والسائقين والعملاء." />} />
-            <Route path="/vehicle-components" element={<ComingSoonPage title="مكونات السيارات" description="إدارة القطع المكونة والملحقات والمواد." />} />
-            <Route path="/external-workers" element={<ComingSoonPage title="العمال الخارجيون" description="سجل العمال والموردين الخارجيين." />} />
-            <Route path="/oil-types" element={<ComingSoonPage title="الزيوت" description="قوائم الزيوت وفترات الاستبدال." />} />
-            <Route path="/purchase-requests" element={<ComingSoonPage title="طلبات الشراء" description="إدارة طلبات الشراء الداخلية." />} />
             <Route path="/driver-advances" element={<DriverAdvances user={user} />} />
             <Route path="/driver-ledger" element={<Navigate to="/accounting" replace />} />
             <Route path="/advances" element={<DriverAdvances user={user} />} />
             <Route path="/settlements" element={<Navigate to="/journeys" replace />} />
-            <Route path="/supplier-accounts" element={<ComingSoonPage title="حسابات الموردين" description="رصيد الموردين والمعاملات." />} />
             <Route path="/revenues" element={<Navigate to="/reports?type=financial" replace />} />
             <Route path="/profits" element={<Navigate to="/reports?type=financial" replace />} />
             <Route path="/tenants" element={<Navigate to="/rental?tab=contracts" replace />} />
             <Route path="/rent-contracts" element={<Navigate to="/rental?tab=contracts" replace />} />
-            <Route path="/rent-dues" element={<ComingSoonPage title="الإيجارات المستحقة" description="مراقبة المستحقات والمدفوعات." />} />
             <Route path="/collections" element={<Navigate to="/rental?tab=payments" replace />} />
             <Route path="/tenant-account" element={<Navigate to="/rental?tab=contracts" replace />} />
             <Route path="/trailer-licenses" element={<Licenses user={user} />} />
             <Route path="/insurance" element={<Licenses user={user} />} />
-            <Route path="/insurance-claims" element={<ComingSoonPage title="المطالبات التأمينية" description="متابعة المطالبات والتعويضات." />} />
-            <Route path="/custom-reports" element={<ComingSoonPage title="تقارير مخصصة" description="إنشاء تقارير مخصصة حسب المتطلبات." />} />
-            <Route path="/users" element={<ComingSoonPage title="المستخدمون" description="إدارة المستخدمين والأدوار." />} />
-            <Route path="/permissions" element={<ComingSoonPage title="الصلاحيات" description="إدارة الصلاحيات والوصول." />} />
-            <Route path="/system-settings" element={<ComingSoonPage title="إعدادات النظام" description="تكوين النظام والإشعارات والتفضيلات." />} />
-            <Route path="/document-templates" element={<ComingSoonPage title="قوالب المستندات" description="ملفات القوالب والمستندات." />} />
-            <Route path="/document-numbering" element={<ComingSoonPage title="ترقيم المستندات" description="تنظيم أرقام وتسلسل المستندات." />} />
-            <Route path="/audit-log" element={<ComingSoonPage title="سجل العمليات" description="تتبع جميع العمليات والتغييرات." />} />
             <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </div>
