@@ -9,7 +9,11 @@ SECRET_KEY = config('SECRET_KEY', default='django-insecure-your-secret-key-here'
 DEBUG = config('DEBUG', default='True').lower() in ('true', '1', 'yes')
 
 # Allow all hosts in development mode
-ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1', cast=Csv())
+ALLOWED_HOSTS = config(
+    'ALLOWED_HOSTS',
+    default='localhost,127.0.0.1,bagabogh0.pythonanywhere.com',
+    cast=Csv(),
+)
 if DEBUG:
     ALLOWED_HOSTS = ['*'] if '*' in ALLOWED_HOSTS else ALLOWED_HOSTS
 
