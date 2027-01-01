@@ -1,16 +1,16 @@
 {
   "files": {
-    "main.css": "/static/css/main.a8ff98f5.css",
+    "main.css": "/static/css/main.b096bdcb.css",
     "main.js": "/static/js/main.786bbb07.js",
     "static/media/logo.png": "/static/media/logo.a64031182fe77773ac28.png",
     "static/media/dashboard-truck.png": "/static/media/dashboard-truck.a28e9d14672ca12c019b.png",
     "static/media/dashboard-mechanic.png": "/static/media/dashboard-mechanic.2e563d330b97bdf32d36.png",
     "index.html": "/index.html",
-    "main.a8ff98f5.css.map": "/static/css/main.a8ff98f5.css.map",
+    "main.b096bdcb.css.map": "/static/css/main.b096bdcb.css.map",
     "main.786bbb07.js.map": "/static/js/main.786bbb07.js.map"
   },
   "entrypoints": [
-    "static/css/main.a8ff98f5.css",
+    "static/css/main.b096bdcb.css",
     "static/js/main.786bbb07.js"
   ]
 }
