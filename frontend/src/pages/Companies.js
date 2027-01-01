@@ -550,6 +550,22 @@ const Companies = ({ user }) => {
                         <strong>{route.fixed_salary} ج.م</strong>
                       </div>
                       <div className="route-card__metric">
+                        <span>راتب الحمولة بالطن</span>
+                        <strong>{route.salary_per_ton || 0} ج.م</strong>
+                      </div>
+                      <div className="route-card__metric">
+                        <span>راتب 24 بالته</span>
+                        <strong>{route.salary_24_pallet || 0} ج.م</strong>
+                      </div>
+                      <div className="route-card__metric">
+                        <span>راتب 26 بالته</span>
+                        <strong>{route.salary_26_pallet || 0} ج.م</strong>
+                      </div>
+                      <div className="route-card__metric">
+                        <span>راتب 28 بالته</span>
+                        <strong>{route.salary_28_pallet || 0} ج.م</strong>
+                      </div>
+                      <div className="route-card__metric">
                         <span>النولون</span>
                         <strong>{route.nollon || 0} ج.م</strong>
                       </div>
@@ -740,6 +756,46 @@ const Companies = ({ user }) => {
                 rules={[{ required: true, message: 'الرجاء إدخال نقطة النهاية' }]}
               >
                 <Input placeholder="إلى" />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item
+                name="salary_per_ton"
+                label="راتب الحمولة بالطن (ج.م)"
+                initialValue={0}
+              >
+                <InputNumber style={{ width: '100%' }} min={0} step={0.01} />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                name="salary_24_pallet"
+                label="راتب 24 بالته (ج.م)"
+                initialValue={0}
+              >
+                <InputNumber style={{ width: '100%' }} min={0} step={0.01} />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item
+                name="salary_26_pallet"
+                label="راتب 26 بالته (ج.م)"
+                initialValue={0}
+              >
+                <InputNumber style={{ width: '100%' }} min={0} step={0.01} />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                name="salary_28_pallet"
+                label="راتب 28 بالته (ج.م)"
+                initialValue={0}
+              >
+                <InputNumber style={{ width: '100%' }} min={0} step={0.01} />
               </Form.Item>
             </Col>
           </Row>

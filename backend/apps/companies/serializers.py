@@ -33,7 +33,9 @@ class RouteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Route
         fields = ['id', 'company', 'company_name', 'from_location', 'to_location', 
-                 'distance_km', 'fixed_salary', 'nollon', 'is_active', 'created_at', 'updated_at']
+                 'distance_km', 'fixed_salary', 'salary_per_ton', 'salary_24_pallet',
+                 'salary_26_pallet', 'salary_28_pallet', 'nollon', 'is_active',
+                 'created_at', 'updated_at']
         read_only_fields = ['id', 'created_at', 'updated_at']
     
     def validate(self, data):
