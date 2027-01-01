@@ -288,7 +288,6 @@ function AppContent() {
         { key: '/driver-advances', icon: <DollarOutlined />, label: 'السلف' },
         { key: '/garage-expenses', icon: <DollarOutlined />, label: 'المصروفات' },
         { key: '/journeys', icon: <FileTextOutlined />, label: 'التسويات' },
-        { key: '/accounting', icon: <ShopOutlined />, label: 'حسابات الموردين', disabled: true },
         { key: '/reports?type=financial', icon: <BarChartOutlined />, label: 'الإيرادات' },
         { key: '/reports?type=financial', icon: <BarChartOutlined />, label: 'الأرباح' },
       ],
@@ -314,7 +313,6 @@ function AppContent() {
         { key: '/annual-inspection', icon: <FileTextOutlined />, label: 'الفحص الشهري والسنوي' },
         { key: '/traffic', icon: <AlertOutlined />, label: 'المخالفات' },
         { key: '/vehicle-licenses', icon: <SafetyOutlined />, label: 'التأمين' },
-        { key: '/traffic', icon: <FileTextOutlined />, label: 'المطالبات التأمينية', disabled: true },
       ],
     },
     {
@@ -330,9 +328,6 @@ function AppContent() {
         { key: '/maintenance', icon: <ToolOutlined />, label: 'الصيانة والقطع المستبدلة' },
         { key: '/spare-parts-reports', icon: <InboxOutlined />, label: 'المخازن وقطع الغيار' },
         { key: '/reports?type=financial', icon: <DollarOutlined />, label: 'المالية' },
-        { key: '/reports/select', icon: <WarningOutlined />, label: 'المخالفات', disabled: true },
-        { key: '/reports/select', icon: <ShopOutlined />, label: 'المحلات', disabled: true },
-        { key: '/reports/select', icon: <FileTextOutlined />, label: 'تقارير مخصصة', disabled: true },
       ],
     },
     {
@@ -341,13 +336,10 @@ function AppContent() {
       icon: <SettingOutlined />,
       children: [
         { key: '/users', icon: <TeamOutlined />, label: 'المستخدمون', disabled: true },
-        { key: '/control-center', icon: <SettingOutlined />, label: 'الصلاحيات' },
+        { key: '/control-center', icon: <SettingOutlined />, label: 'مركز التحكم' },
         { key: '/branches', icon: <ShopOutlined />, label: 'الفروع' },
         { key: '/system-settings', icon: <SettingOutlined />, label: 'إعدادات النظام', disabled: true },
-        { key: '/control-center', icon: <FileTextOutlined />, label: 'قوالب المستندات', disabled: true },
         { key: '/documents', icon: <FolderOutlined />, label: 'مركز المستندات' },
-        { key: '/control-center', icon: <PrinterOutlined />, label: 'ترقيم المستندات', disabled: true },
-        { key: '/audit-log', icon: <AlertOutlined />, label: 'سجل العمليات Audit Log', disabled: true },
       ],
     },
   ];
