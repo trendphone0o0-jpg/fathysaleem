@@ -129,6 +129,18 @@ class DriverAccounting(models.Model):
     total_fuel_cost = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     total_fuel_paid_from_custody = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     opening_custody_balance = models.DecimalField(max_digits=10, decimal_places=2, default=0, verbose_name='الرصيد الافتتاحي من العهدة')
+    opening_carry_balance = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=0,
+        verbose_name='رصيد الترحيل الافتتاحي',
+    )
+    carry_balance = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=0,
+        verbose_name='رصيد الترحيل المرحل',
+    )
     total_advance = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     total_advances_given = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     
@@ -210,18 +222,30 @@ class DriverAccounting(models.Model):
 
     @property
     def custody_carry_amount(self):
-        if self.remaining_custody > 0:
-            return self.remaining_custody
-        total_spent = self.total_expenses + self.total_fuel_paid_from_custody
-        return max(0, total_spent - self.total_available_custody)
+        return abs(self.carry_balance)
 
     @property
     def custody_carry_direction(self):
-        if self.remaining_custody > 0:
+        if self.carry_balance > 0:
             return 'له'
-        if self.custody_carry_amount > 0:
+        if self.carry_balance < 0:
             return 'عليه'
         return 'لا يوجد ترحيل'
+
+    @property
+    def signed_carry_balance(self):
+        incomes = (
+            self.total_salary
+            + self.total_night_allowance
+            + self.total_nollon
+            + self.custody_refund
+        )
+        if self.opening_carry_balance > 0:
+            incomes += self.opening_carry_balance
+        deductions = self.total_due
+        if self.opening_carry_balance < 0:
+            deductions += abs(self.opening_carry_balance)
+        return incomes - deductions
 
     def calculate_final_salary(self):
         """
@@ -239,10 +263,14 @@ class DriverAccounting(models.Model):
             + self.total_nollon
             + self.custody_refund
         )
+        if self.opening_carry_balance > 0:
+            incomes += self.opening_carry_balance
         correction = getattr(self, 'correction_delta', Decimal('0'))
         if correction < 0:
             incomes += abs(correction)
         deductions = self.total_due
+        if self.opening_carry_balance < 0:
+            deductions += abs(self.opening_carry_balance)
         self.final_salary = max(0, incomes - deductions)
         return self.final_salary
 

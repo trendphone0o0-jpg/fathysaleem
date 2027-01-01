@@ -245,7 +245,8 @@ class DriverAccountingSerializer(serializers.ModelSerializer):
             'id', 'driver', 'driver_name', 'driver_username', 'year', 'month', 'month_display',
             'total_journeys', 'total_distance', 'total_salary', 'total_night_allowance', 'total_nollon', 'custody_refund', 'night_allowance_rate',
             'total_expenses', 'total_fuel_cost', 'total_fuel_paid_from_custody',
-            'opening_custody_balance', 'total_advance', 'total_available_custody',
+            'opening_custody_balance', 'opening_carry_balance', 'carry_balance',
+            'total_advance', 'total_available_custody',
             'total_advances_given', 'traffic_deductions', 'remaining_custody', 'total_due',
             'custody_carry_amount', 'custody_carry_direction',
             'additional_deductions', 'deduction_reason', 'final_salary',
@@ -256,7 +257,8 @@ class DriverAccountingSerializer(serializers.ModelSerializer):
         read_only_fields = [
             'id', 'total_journeys', 'total_distance', 'total_salary', 'total_night_allowance', 'total_nollon', 'custody_refund', 'night_allowance_rate',
             'total_expenses', 'total_fuel_cost', 'total_fuel_paid_from_custody',
-            'opening_custody_balance', 'total_advance', 'total_available_custody',
+            'opening_custody_balance', 'opening_carry_balance', 'carry_balance',
+            'total_advance', 'total_available_custody',
             'remaining_custody', 'traffic_deductions', 'total_due', 'custody_carry_amount', 'custody_carry_direction', 'final_salary',
             'created_at', 'updated_at'
         ]

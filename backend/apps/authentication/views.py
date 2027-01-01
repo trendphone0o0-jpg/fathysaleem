@@ -297,6 +297,9 @@ def mark_accounting_paid(request, accounting_id):
         accounting.payment_notes = request.data.get('payment_notes', '')
         accounting.save()
 
+        accounting.carry_balance = accounting.signed_carry_balance
+        accounting.save(update_fields=['carry_balance'])
+
         total_income = (
             accounting.total_salary
             + accounting.total_night_allowance
@@ -508,6 +511,10 @@ def update_driver_accounting(driver, year, month):
         Q(year__lt=year) | Q(year=year, month__lt=month)
     ).order_by('-year', '-month').first()
 
+    opening_carry_balance = Decimal('0')
+    if previous_accounting:
+        opening_carry_balance = previous_accounting.carry_balance
+
     custody_by_month = {}
     for leg in all_legs:
         leg_month = get_leg_month(leg)
@@ -568,6 +575,7 @@ def update_driver_accounting(driver, year, month):
             cursor_month += 1
 
     accounting.opening_custody_balance = opening_custody
+    accounting.opening_carry_balance = opening_carry_balance
 
     # Get journeys that have legs in this month
     journey_ids = set(leg.journey_id for leg in legs)

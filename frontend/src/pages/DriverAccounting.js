@@ -420,7 +420,7 @@ const DriverAccounting = ({ user }) => {
                     </span>
                   );
                 } },
-                { title: 'ترحيل الشهر', key: 'carry', width: 150, render: (_, record) => `${record.custody_carry_direction || 'لا يوجد'}: ج.م ${formatCurrency(record.custody_carry_amount)}` },
+                { title: 'ترحيل الشهر', key: 'carry', width: 150, render: (_, record) => `${record.custody_carry_direction || 'لا يوجد'}: ج.م ${formatCurrency(record.carry_balance)}` },
                 { title: 'إجمالي المستحق', dataIndex: 'total_due', key: 'due', width: 150, align: 'left', render: (value) => <strong style={{ color: '#b45309' }}>ج.م {formatCurrency(value)}</strong> },
                 { title: 'النهائي', dataIndex: 'final_salary', key: 'final', width: 150, align: 'left', render: (value) => <strong style={{ color: '#166534', fontSize: 14 }}>ج.م {formatCurrency(value)}</strong> },
                 { title: 'الحالة', dataIndex: 'is_paid', key: 'status', width: 110, render: (_, record) => <Tag color={isPaidRecord(record) ? 'green' : 'gold'}>{isPaidRecord(record) ? 'مدفوع' : 'معلق'}</Tag> },
@@ -834,6 +834,9 @@ const DriverAccounting = ({ user }) => {
                       <Descriptions.Item label="ترحيل من الشهور السابقة">
                         ج.م {formatCurrency(selectedAccounting.opening_custody_balance)}
                       </Descriptions.Item>
+                      <Descriptions.Item label="الرصيد المرحل من الشهر السابق">
+                        ج.م {formatCurrency(selectedAccounting.opening_carry_balance)}
+                      </Descriptions.Item>
                       <Descriptions.Item label="عهدة الرحلات الحالية">
                         ج.م {formatCurrency(selectedAccounting.total_advance)}
                       </Descriptions.Item>
@@ -841,7 +844,7 @@ const DriverAccounting = ({ user }) => {
                         {selectedAccounting.custody_carry_direction || 'لا يوجد ترحيل'}
                       </Descriptions.Item>
                       <Descriptions.Item label="قيمة الترحيل">
-                        ج.م {formatCurrency(selectedAccounting.custody_carry_amount)}
+                        ج.م {formatCurrency(selectedAccounting.carry_balance)}
                       </Descriptions.Item>
                       <Descriptions.Item label="إجمالي العهدة المتاحة للشهر">
                         ج.م {formatCurrency(selectedAccounting.total_available_custody)}
