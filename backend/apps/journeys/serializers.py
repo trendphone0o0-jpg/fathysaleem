@@ -45,7 +45,7 @@ class LegSerializer(serializers.ModelSerializer):
     class Meta:
         model = Leg
         fields = ['id', 'journey', 'sequence_number', 'leg_date', 'start_date', 'end_date',
-                 'from_location', 'to_location', 'cargo_type', 'loading_location', 'trip_type', 'company', 'company_name',
+                 'from_location', 'to_location', 'cargo_type', 'salary_type', 'loading_location', 'trip_type', 'company', 'company_name',
                  'route', 'branch', 'branch_name', 'route_info', 'distance_km', 'salary', 'nollon', 'advance_amount',
                  'expenses', 'scale_expenses', 'expenses_recorded', 'fuel_liters', 'fuel_cost',
                  'duration_hours', 'accounting_month', 'accounting_year', 'created_at']
@@ -116,6 +116,10 @@ class LegSerializer(serializers.ModelSerializer):
                 'to_location': obj.route.to_location,
                 'distance_km': obj.route.distance_km,
                 'fixed_salary': obj.route.fixed_salary,
+                'salary_per_ton': obj.route.salary_per_ton,
+                'salary_24_pallet': obj.route.salary_24_pallet,
+                'salary_26_pallet': obj.route.salary_26_pallet,
+                'salary_28_pallet': obj.route.salary_28_pallet,
                 'nollon': obj.route.nollon
             }
         return None
@@ -460,13 +464,14 @@ class CreateJourneySerializer(serializers.ModelSerializer):
     loading_location = serializers.CharField(required=False, allow_blank=True)
     distance_km = serializers.IntegerField(required=False, allow_null=True)
     salary = serializers.DecimalField(max_digits=10, decimal_places=2, required=False, allow_null=True)
+    salary_type = serializers.ChoiceField(choices=Leg.SALARY_TYPE_CHOICES, required=False, default='ton')
     start_date = serializers.DateField(required=False, allow_null=True)
     
     class Meta:
         model = Journey
         fields = ['driver', 'vehicle', 'branch', 'company', 'route', 'trailer', 'assistant_driver', 'advance',
                  'trip_type', 'nollon', 'fuel_liters', 'fuel_cost', 'from_location', 'to_location',
-                 'cargo_type', 'loading_location', 'distance_km', 'salary', 'start_date']
+                 'cargo_type', 'salary_type', 'loading_location', 'distance_km', 'salary', 'start_date']
     
     def create(self, validated_data):
         # Extract all integer fields
@@ -490,6 +495,7 @@ class CreateJourneySerializer(serializers.ModelSerializer):
         loading_location = validated_data.pop('loading_location', '')
         distance_km = validated_data.pop('distance_km', 0)
         salary = validated_data.pop('salary', 0)
+        salary_type = validated_data.pop('salary_type', 'ton')
         start_date = validated_data.pop('start_date', None)
         
         if trip_type == 'company':
@@ -579,7 +585,16 @@ class CreateJourneySerializer(serializers.ModelSerializer):
             from_loc = from_location or (route.from_location if route else '')
             to_loc = to_location or (route.to_location if route else '')
             dist = distance_km or (route.distance_km if route else 0)
-            sal = salary if salary is not None else (route.fixed_salary if route else 0)
+            if route and salary is None:
+                salary_map = {
+                    'ton': route.salary_per_ton,
+                    'pallet_24': route.salary_24_pallet,
+                    'pallet_26': route.salary_26_pallet,
+                    'pallet_28': route.salary_28_pallet,
+                }
+                sal = salary_map.get(salary_type, route.salary_per_ton)
+            else:
+                sal = salary if salary is not None else 0
             
             # Create first leg
             Leg.objects.create(
@@ -591,6 +606,7 @@ class CreateJourneySerializer(serializers.ModelSerializer):
                 to_location=to_loc,
                 trip_type=trip_type,
                 cargo_type=cargo_type if trip_type == 'private' else '',
+                salary_type=salary_type,
                 loading_location=loading_location.strip() if trip_type == 'private' else '',
                 company=company if trip_type == 'company' else None,
                 route=route if trip_type == 'company' else None,

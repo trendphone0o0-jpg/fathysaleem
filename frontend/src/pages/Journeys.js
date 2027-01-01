@@ -80,6 +80,7 @@ const Journeys = ({ user }) => {
   const [availableTrailers, setAvailableTrailers] = useState([]);
   const [selectedCompany, setSelectedCompany] = useState(null);
   const [tripType, setTripType] = useState('company');
+  const salaryType = Form.useWatch('salary_type', form) || 'ton';
   const [startRouteSelected, setStartRouteSelected] = useState(false);
   const [maintenanceHistory, setMaintenanceHistory] = useState([]);
   const [spareParts, setSpareParts] = useState([]);
@@ -142,8 +143,8 @@ const Journeys = ({ user }) => {
       ['branch'],
       ['driver', 'vehicle', 'start_date'],
       tripType === 'company'
-        ? ['trip_type', 'company', 'route', 'from_location', 'to_location', 'distance_km']
-        : ['trip_type', 'from_location', 'to_location', 'distance_km', 'salary', 'cargo_type', 'loading_location'],
+        ? ['trip_type', 'company', 'route', 'salary_type', 'from_location', 'to_location', 'distance_km']
+        : ['trip_type', 'from_location', 'to_location', 'distance_km', 'salary', 'salary_type', 'cargo_type', 'loading_location'],
     ];
 
     try {
@@ -386,11 +387,17 @@ const Journeys = ({ user }) => {
     if (routeId && routes.length > 0) {
       const selectedRoute = routes.find(r => Number(r.id) === Number(routeId));
       if (selectedRoute) {
+        const salaryMap = {
+          ton: selectedRoute.salary_per_ton,
+          pallet_24: selectedRoute.salary_24_pallet,
+          pallet_26: selectedRoute.salary_26_pallet,
+          pallet_28: selectedRoute.salary_28_pallet,
+        };
         form.setFieldsValue({
           from_location: selectedRoute.from_location,
           to_location: selectedRoute.to_location,
           distance_km: selectedRoute.distance_km,
-          salary: selectedRoute.fixed_salary,
+          salary: salaryMap[salaryType] ?? selectedRoute.salary_per_ton ?? selectedRoute.fixed_salary,
           nollon: selectedRoute.nollon || 0,
         });
         setStartRouteSelected(true);
@@ -399,6 +406,19 @@ const Journeys = ({ user }) => {
     }
     setStartRouteSelected(false);
     form.setFieldsValue({ from_location: '', to_location: '', distance_km: '', salary: '', nollon: 0 });
+  }, [form, routes, salaryType]);
+
+  const handleStartSalaryTypeChange = useCallback((value) => {
+    const routeId = form.getFieldValue('route');
+    const selectedRoute = routes.find((route) => Number(route.id) === Number(routeId));
+    if (!selectedRoute) return;
+    const salaryMap = {
+      ton: selectedRoute.salary_per_ton,
+      pallet_24: selectedRoute.salary_24_pallet,
+      pallet_26: selectedRoute.salary_26_pallet,
+      pallet_28: selectedRoute.salary_28_pallet,
+    };
+    form.setFieldsValue({ salary: salaryMap[value] ?? selectedRoute.salary_per_ton ?? selectedRoute.fixed_salary });
   }, [form, routes]);
 
   const handleStartJourney = useCallback(async (values) => {
@@ -419,6 +439,7 @@ const Journeys = ({ user }) => {
         trailer: values.trailer,
         advance: values.advance ? Number(values.advance) : null,
         trip_type: values.trip_type,
+        salary_type: values.salary_type || 'ton',
         nollon: values.nollon ? Number(values.nollon) : 0,
       };
 
@@ -1493,6 +1514,21 @@ const handleEndJourney = useCallback(async (values) => {
           {/* Row 4: Route details */}
           {startStep === 2 && tripType === 'company' && (
             <Row gutter={16}>
+              <Col span={24}>
+                <Form.Item
+                  name="salary_type"
+                  label="نوع المرتب"
+                  initialValue="ton"
+                  rules={[{ required: true, message: 'الرجاء اختيار نوع المرتب' }]}
+                >
+                  <Select onChange={handleStartSalaryTypeChange}>
+                    <Option value="ton">حمولة بالطن</Option>
+                    <Option value="pallet_24">بالتة 24</Option>
+                    <Option value="pallet_26">بالتة 26</Option>
+                    <Option value="pallet_28">بالتة 28</Option>
+                  </Select>
+                </Form.Item>
+              </Col>
               <Col span={6}>
                 <Form.Item
                   name="from_location"
@@ -1530,6 +1566,21 @@ const handleEndJourney = useCallback(async (values) => {
 
           {startStep === 2 && tripType === 'private' && (
             <Row gutter={16}>
+              <Col span={24}>
+                <Form.Item
+                  name="salary_type"
+                  label="نوع المرتب"
+                  initialValue="ton"
+                  rules={[{ required: true, message: 'الرجاء اختيار نوع المرتب' }]}
+                >
+                  <Select>
+                    <Option value="ton">حمولة بالطن</Option>
+                    <Option value="pallet_24">بالتة 24</Option>
+                    <Option value="pallet_26">بالتة 26</Option>
+                    <Option value="pallet_28">بالتة 28</Option>
+                  </Select>
+                </Form.Item>
+              </Col>
               <Col span={8}>
                 <Form.Item
                   name="from_location"

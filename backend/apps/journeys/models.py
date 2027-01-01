@@ -205,6 +205,12 @@ class Leg(models.Model):
         ('ton', 'طن'),
         ('pallet', 'بالة'),
     ]
+    SALARY_TYPE_CHOICES = [
+        ('ton', 'حمولة بالطن'),
+        ('pallet_24', 'بالتة 24'),
+        ('pallet_26', 'بالتة 26'),
+        ('pallet_28', 'بالتة 28'),
+    ]
     
     journey = models.ForeignKey(Journey, on_delete=models.CASCADE, related_name='legs', verbose_name='المشوار الرئيسي')
     sequence_number = models.IntegerField(verbose_name='ترتيب المشوار')
@@ -216,6 +222,12 @@ class Leg(models.Model):
     cargo_type = models.CharField(max_length=10, choices=CARGO_TYPE_CHOICES, blank=True, verbose_name='نوع الحمولة')
     loading_location = models.CharField(max_length=150, blank=True, verbose_name='مكان التحميل')
     trip_type = models.CharField(max_length=20, choices=TRIP_TYPE_CHOICES, verbose_name='نوع المشوار')
+    salary_type = models.CharField(
+        max_length=20,
+        choices=SALARY_TYPE_CHOICES,
+        default='ton',
+        verbose_name='نوع الراتب',
+    )
     company = models.ForeignKey(Company, on_delete=models.PROTECT, null=True, blank=True, verbose_name='الشركة')
     route = models.ForeignKey(Route, on_delete=models.PROTECT, null=True, blank=True, verbose_name='الخط')
     branch = models.ForeignKey(Branch, on_delete=models.PROTECT, null=True, blank=True, related_name='legs', verbose_name='فرع المشوار')
