@@ -27,6 +27,7 @@ import {
   EyeOutlined,
   SettingOutlined,
   SearchOutlined,
+  MinusCircleOutlined,
 } from '@ant-design/icons';
 import { companyAPI, fetchAllPages } from '../services/api';
 import './Companies.css';
@@ -677,6 +678,38 @@ const Companies = ({ user }) => {
           >
             <Input placeholder="هاتف الشركة" />
           </Form.Item>
+          <Form.List name="responsibles">
+            {(fields, { add, remove }) => (
+              <div style={{ marginBottom: 16 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                  <strong>مسؤولو الشركة الإضافيون</strong>
+                  <Button type="dashed" icon={<PlusOutlined />} onClick={() => add({ is_primary: false, is_active: true })}>إضافة مسؤول</Button>
+                </div>
+                {fields.map(({ key, name, ...field }) => (
+                  <Card key={key} size="small" style={{ marginBottom: 8, background: '#f8fbff' }} extra={<Button type="text" danger icon={<MinusCircleOutlined />} onClick={() => remove(name)} />}>
+                    <Row gutter={12}>
+                      <Col span={8}>
+                        <Form.Item {...field} name={[name, 'name']} label="الاسم" rules={[{ required: true, message: 'اسم المسؤول مطلوب' }]}>
+                          <Input placeholder="اسم المسؤول" />
+                        </Form.Item>
+                      </Col>
+                      <Col span={8}>
+                        <Form.Item {...field} name={[name, 'job_title']} label="الوظيفة" rules={[{ required: true, message: 'الوظيفة مطلوبة' }]}>
+                          <Input placeholder="الوظيفة" />
+                        </Form.Item>
+                      </Col>
+                      <Col span={8}>
+                        <Form.Item {...field} name={[name, 'phone']} label="رقم التليفون" rules={[{ required: true, message: 'رقم التليفون مطلوب' }]}>
+                          <Input placeholder="رقم التليفون" />
+                        </Form.Item>
+                      </Col>
+                    </Row>
+                  </Card>
+                ))}
+                {fields.length === 0 && <div style={{ color: '#8c8c8c', textAlign: 'center', padding: 12 }}>لا يوجد مسؤولون إضافيون</div>}
+              </div>
+            )}
+          </Form.List>
           <Form.Item
             name="address"
             label="عنوان الشركة"

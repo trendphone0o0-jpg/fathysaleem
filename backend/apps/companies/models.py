@@ -63,6 +63,41 @@ class CompanyPhoneNumber(models.Model):
         return f"{self.company.name} - {self.phone_number} ({self.get_phone_type_display()})"
 
 
+class CompanyResponsible(models.Model):
+    company = models.ForeignKey(
+        Company,
+        on_delete=models.CASCADE,
+        related_name='responsibles',
+        verbose_name='الشركة',
+    )
+    name = models.CharField(max_length=100, verbose_name='اسم المسؤول')
+    job_title = models.CharField(max_length=100, verbose_name='الوظيفة')
+    phone = models.CharField(
+        max_length=11,
+        verbose_name='رقم التليفون',
+        validators=[RegexValidator(r'^[0-9]{11}$', 'يجب أن يكون الهاتف 11 رقم')],
+    )
+    is_primary = models.BooleanField(default=False, verbose_name='مسؤول رئيسي')
+    is_active = models.BooleanField(default=True, verbose_name='نشط')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'مسؤول الشركة'
+        verbose_name_plural = 'مسؤولو الشركات'
+        ordering = ['-is_primary', '-created_at']
+
+    def __str__(self):
+        return f'{self.company.name} - {self.name} ({self.job_title})'
+
+    def save(self, *args, **kwargs):
+        if self.is_primary:
+            CompanyResponsible.objects.filter(
+                company=self.company,
+                is_primary=True,
+            ).exclude(pk=self.pk).update(is_primary=False)
+        super().save(*args, **kwargs)
+
+
 class Route(models.Model):
     company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name='routes', verbose_name='الشركة')
     from_location = models.CharField(max_length=100, verbose_name='من')

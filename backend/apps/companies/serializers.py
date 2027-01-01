@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Company, Route, CompanyPhoneNumber
+from .models import Company, Route, CompanyPhoneNumber, CompanyResponsible
 
 class CompanyPhoneNumberSerializer(serializers.ModelSerializer):
     phone_type_display = serializers.CharField(source='get_phone_type_display', read_only=True)
@@ -9,15 +9,40 @@ class CompanyPhoneNumberSerializer(serializers.ModelSerializer):
         fields = ['id', 'phone_number', 'phone_type', 'phone_type_display', 'is_active', 'created_at']
         read_only_fields = ['id', 'created_at']
 
+
+class CompanyResponsibleSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CompanyResponsible
+        fields = ['id', 'name', 'job_title', 'phone', 'is_primary', 'is_active']
+        read_only_fields = ['id']
+
+
 class CompanySerializer(serializers.ModelSerializer):
     routes_count = serializers.SerializerMethodField()
     phone_numbers = CompanyPhoneNumberSerializer(many=True, read_only=True)
+    responsibles = CompanyResponsibleSerializer(many=True, required=False)
     
     class Meta:
         model = Company
         fields = ['id', 'name', 'image', 'contact_person', 'phone', 'phone_numbers', 'address',
-                 'is_active', 'routes_count', 'created_at', 'updated_at']
+                 'is_active', 'routes_count', 'responsibles', 'created_at', 'updated_at']
         read_only_fields = ['id', 'created_at', 'updated_at', 'phone_numbers']
+
+    def create(self, validated_data):
+        responsibles = validated_data.pop('responsibles', [])
+        company = super().create(validated_data)
+        for responsible_data in responsibles:
+            CompanyResponsible.objects.create(company=company, **responsible_data)
+        return company
+
+    def update(self, instance, validated_data):
+        responsibles = validated_data.pop('responsibles', None)
+        company = super().update(instance, validated_data)
+        if responsibles is not None:
+            company.responsibles.all().delete()
+            for responsible_data in responsibles:
+                CompanyResponsible.objects.create(company=company, **responsible_data)
+        return company
     
     def validate_phone(self, value):
         if value and len(value) != 11:
