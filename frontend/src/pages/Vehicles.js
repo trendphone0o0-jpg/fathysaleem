@@ -392,6 +392,8 @@ const Vehicles = ({ user }) => {
 
                   <div className="garage-entity-card__details">
                     <div><span>النوع والموديل</span><strong>{vehicle.make} {vehicle.model} · {vehicle.year}</strong></div>
+                    <div><span>رقم الشاسيه</span><strong>{vehicle.chassis_number || '—'}</strong></div>
+                    <div><span>رقم الموتور</span><strong>{vehicle.engine_number || '—'}</strong></div>
                     {vehicle.trailer_plate && (
                       <div><span>المقطورة المرتبطة</span><strong>{vehicle.trailer_plate}</strong></div>
                     )}
@@ -508,6 +510,18 @@ const Vehicles = ({ user }) => {
                   <Option value="سيارة صندوق">سيارة صندوق</Option>
                   <Option value="بيك آب">بيك آب</Option>
                 </Select>
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item name="chassis_number" label="رقم الشاسيه">
+                <Input placeholder="رقم الشاسيه" />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="engine_number" label="رقم الموتور">
+                <Input placeholder="رقم الموتور" />
               </Form.Item>
             </Col>
           </Row>

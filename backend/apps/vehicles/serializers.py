@@ -97,7 +97,7 @@ class VehicleSerializer(serializers.ModelSerializer):
     
     class Meta:
         model = Vehicle
-        fields = ['id', 'plate_number', 'image', 'make', 'model', 'year', 'vehicle_type', 
+        fields = ['id', 'plate_number', 'chassis_number', 'engine_number', 'image', 'make', 'model', 'year', 'vehicle_type', 
                  'fuel_type', 'fuel_type_display', 'fuel_tank_capacity', 'engine_type', 'engine_power',
                  'load_capacity', 'number_of_axles', 'max_speed',
                  'current_mileage', 'condition_status', 'condition_status_display',

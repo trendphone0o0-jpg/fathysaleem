@@ -319,6 +319,8 @@ class Vehicle(models.Model):
     # المعلومات الأساسية
     plate_number = models.CharField(max_length=20, unique=True, verbose_name='رقم اللوحة')
     image = models.ImageField(upload_to='vehicles/', blank=True, null=True, verbose_name='صورة العربية')
+    chassis_number = models.CharField(max_length=50, blank=True, verbose_name='رقم الشاسيه')
+    engine_number = models.CharField(max_length=50, blank=True, verbose_name='رقم الموتور')
     make = models.CharField(max_length=50, verbose_name='الماركة')
     model = models.CharField(max_length=50, verbose_name='الموديل')
     year = models.IntegerField(verbose_name='سنة الصنع')
